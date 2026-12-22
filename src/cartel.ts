@@ -2,6 +2,8 @@
 // Replica (y resume) el "Pliego de condiciones" de SICOP usando sus APIs
 // públicas: cabecera, líneas, funcionarios y documentos.
 
+import { BOTON_TEMA, SCRIPT_TEMA, htmlAbre, marcaFamilia } from "./familia";
+
 const BASE = "https://prod-api.sicop.go.cr";
 const HEADER_URL = `${BASE}/bid/api/v1/public/epCartel/findPublishedById`;
 const PROD_URL = `${BASE}/bid/api/v1/public/epCartelProd/findByEpCartelId`;
@@ -394,56 +396,56 @@ function detailPage(
       }</p>`
     : "";
 
-  return `<!doctype html><html lang="es"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${esc(title) || "Concurso"} — SICOP</title>
+  return `${htmlAbre()}
+<title>${esc(title) || "Concurso"} — SICOP · AMIGO</title>
 <style>
-  :root{--ink:#1a2330;--muted:#64748b;--line:#e5e9f0;--brand:#0a66c2;--brand-ink:#083d73;--bg:#f7f9fc;}
-  *{box-sizing:border-box;}
-  body{font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:var(--ink);
-       background:var(--bg);margin:0;padding:20px 14px 60px;overflow-wrap:anywhere;}
-  .sheet{max-width:880px;margin:0 auto;background:#fff;border:1px solid var(--line);border-radius:14px;padding:24px 26px;}
+  /* Paleta, tipografía y .btn vienen de familia.css (ver src/familia.ts).
+     Acá solo va lo propio de la ficha. */
+  body{padding:0 14px 60px;overflow-wrap:anywhere;}
+  .cab-familia{display:flex;align-items:center;justify-content:space-between;gap:12px;
+               max-width:880px;margin:0 auto;padding:18px 0 10px;}
+  .sheet{max-width:880px;margin:0 auto;background:var(--panel);border:1px solid var(--line);
+         border-radius:14px;padding:24px 26px;}
   .bar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:16px;}
-  .back{color:var(--brand);text-decoration:none;font-size:14px;}
+  .back{color:var(--accent-text);text-decoration:none;font-size:14px;}
   .actions{display:flex;gap:8px;flex-wrap:wrap;}
-  .btn{border:1px solid var(--line);background:#fff;color:var(--brand-ink);border-radius:8px;padding:7px 13px;
-       font-size:13px;font-weight:600;text-decoration:none;cursor:pointer;}
-  .btn.primary{background:var(--brand);color:#fff;border-color:var(--brand);}
-  h1{font-size:20px;line-height:1.3;margin:0 0 4px;}
+  .btn{padding:7px 13px;font-size:13px;}
+  h1{font:700 20px/1.3 var(--f-display);margin:0 0 4px;}
   .inst{color:var(--muted);margin:0 0 2px;font-size:14px;}
   .procno{font-family:ui-monospace,Menlo,monospace;font-size:12.5px;color:var(--muted);}
-  .estado{display:inline-block;margin-top:8px;background:#e9f6ef;color:#0f7b4f;border-radius:999px;
-          padding:3px 11px;font-size:12px;font-weight:700;}
-  .prep{margin-top:20px;background:#f3f8ff;border:1px solid #d7e6f7;border-radius:12px;padding:16px 18px;}
-  .prep-h{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--brand-ink);margin-bottom:10px;}
+  .estado{display:inline-block;margin-top:8px;
+          background:light-dark(#e9f6ef,#13291f);color:light-dark(#0f7b4f,#46c78d);
+          border-radius:999px;padding:3px 11px;font-size:12px;font-weight:700;}
+  .prep{margin-top:20px;background:var(--accent-soft);border:1px solid var(--line);border-radius:12px;padding:16px 18px;}
+  .prep-h{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--accent-text);margin-bottom:10px;}
   ul.plist{list-style:none;padding:0;margin:0;}
   ul.plist li{display:flex;align-items:flex-start;gap:9px;padding:5px 0;font-size:14px;}
-  ul.plist .box{flex:0 0 auto;width:15px;height:15px;margin-top:2px;border:1.5px solid var(--brand);border-radius:3px;background:#fff;}
+  ul.plist .box{flex:0 0 auto;width:15px;height:15px;margin-top:2px;border:1.5px solid var(--accent);
+                border-radius:3px;background:var(--panel);}
   .pl-t{font-weight:600;}
   .pl-d{font-weight:400;color:var(--muted);}
   .prep-note{color:var(--muted);font-size:12px;margin:10px 0 0;}
-  h2{font-size:14px;margin:24px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line);
+  h2{font:700 14px/1.3 var(--f-body);margin:24px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line);
      text-transform:uppercase;letter-spacing:.04em;color:var(--muted);}
   .facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px 20px;}
   .f .k{color:var(--muted);font-size:11.5px;text-transform:uppercase;letter-spacing:.03em;}
   .f .v{font-weight:650;font-size:14.5px;}
   .longtext{margin-top:14px;}
   .longtext .k{color:var(--muted);font-size:11.5px;text-transform:uppercase;letter-spacing:.03em;}
-  .longtext p{margin:4px 0 0;font-size:13.5px;color:#333c4a;}
+  .longtext p{margin:4px 0 0;font-size:13.5px;color:var(--ink);}
   .tablewrap{overflow-x:auto;-webkit-overflow-scrolling:touch;}
   table.lines{width:100%;border-collapse:collapse;font-size:13.5px;min-width:520px;}
-  table.lines th{background:#f1f5fb;text-align:left;padding:8px 10px;border-bottom:2px solid var(--line);}
+  table.lines th{background:var(--accent-soft);text-align:left;padding:8px 10px;border-bottom:2px solid var(--line);}
   table.lines td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top;}
   table.lines .r{text-align:right;white-space:nowrap;}
   table.lines tfoot td{border-top:2px solid var(--line);}
   ul.docs{list-style:none;padding:0;margin:0;}
   ul.docs li{padding:9px 0;border-bottom:1px solid var(--line);font-size:14px;}
-  ul.docs a{color:var(--brand);text-decoration:none;font-weight:650;}
+  ul.docs a{color:var(--accent-text);text-decoration:none;font-weight:650;}
   ul.docs a:hover{text-decoration:underline;}
   .doc-meta{display:block;color:var(--muted);font-size:12.5px;margin-top:2px;}
   .hint{color:var(--muted);font-size:12.5px;margin-top:8px;}
   .src{margin-top:24px;font-size:13px;color:var(--muted);}
-  .src a{color:var(--brand);}
   @media (max-width:560px){
     body{padding:14px 10px 48px;}
     .sheet{padding:18px 16px;border-radius:12px;}
@@ -458,9 +460,22 @@ function detailPage(
     table.lines tfoot td{border-top:1px solid var(--line);}
   }
   @media print{
+    /* La ficha se imprime siempre en claro, aunque la pantalla esté en modo
+       oscuro: se devuelven los tokens de la familia a sus valores de papel,
+       porque imprimir un fondo negro gasta tinta y se lee mal.
+       Van con !important porque familia.css fija el tema oscuro con reglas
+       más específicas (:root[data-theme="dark"] y :root:not([data-theme="light"]))
+       que si no le ganan a esta. */
+    :root{color-scheme:light !important;
+          --bg:#fff !important;--panel:#fff !important;--ink:#000 !important;
+          --muted:#444 !important;--line:#bbb !important;
+          --accent:#000 !important;--accent-text:#000 !important;
+          --accent-ink:#fff !important;--accent-soft:#eee !important;
+          --terra:#000 !important;--gold:#000 !important;}
     body{background:#fff;padding:0;font-size:12px;color:#000;}
-    .sheet{border:none;border-radius:0;max-width:none;padding:0;}
-    .actions,.back,.src{display:none;}
+    .sheet{border:none;border-radius:0;max-width:none;padding:0;background:#fff;}
+    .franja,.cab-familia,.actions,.back,.src{display:none;}
+    .estado{background:#eee;color:#000;}
     table.lines{min-width:0;}
     h1{font-size:17px;}
     h2{margin-top:16px;page-break-after:avoid;}
@@ -471,12 +486,15 @@ function detailPage(
     a{color:#000;text-decoration:none;}
   }
 </style></head>
-<body><div class="sheet">
+<body>
+<div class="franja"></div>
+<div class="cab-familia">${marcaFamilia()}${BOTON_TEMA}</div>
+<div class="sheet">
   <div class="bar">
     <a class="back" href="/?country=CR">← Volver al listado</a>
     <div class="actions">
       <a class="btn" href="${esc(SICOP_SEARCH)}" target="_blank" rel="noopener">Ver en SICOP</a>
-      <button class="btn primary" onclick="window.print()">Descargar ficha PDF</button>
+      <button class="btn pri" onclick="window.print()">Descargar ficha PDF</button>
     </div>
   </div>
   <h1>${esc(title)}</h1>
@@ -496,15 +514,25 @@ function detailPage(
      Para ofertar o descargar documentos, ingresá al expediente en
      <a href="${esc(SICOP_SEARCH)}" target="_blank" rel="noopener">sicop.go.cr</a>
      y buscá el procedimiento <b>${esc(procNo)}</b>.</p>
-</div>${autoPrint ? `<script>window.addEventListener('load',function(){setTimeout(function(){window.print();},400);});</script>` : ""}</body></html>`;
+</div>
+${SCRIPT_TEMA}
+${autoPrint ? `<script>window.addEventListener('load',function(){setTimeout(function(){window.print();},400);});</script>` : ""}</body></html>`;
 }
 
 function errorPage(msg: string): string {
-  return `<!doctype html><html lang="es"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1"><title>Concurso no disponible</title></head>
-<body style="font-family:-apple-system,sans-serif;max-width:640px;margin:48px auto;padding:0 16px;color:#1a2330;">
-<p><a href="/?country=CR" style="color:#0a66c2;">← Volver al listado</a></p>
-<h1 style="font-size:19px;">Concurso no disponible</h1>
-<p style="color:#64748b;">${msg}</p>
+  return `${htmlAbre()}
+<title>Concurso no disponible — AMIGO</title>
+<style>
+  body{max-width:640px;margin:0 auto;padding:0 16px 48px;}
+  .cab-familia{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 0 24px;}
+  h1{font:700 19px/1.3 var(--f-display);margin:0 0 8px;}
+</style></head>
+<body>
+<div class="franja"></div>
+<div class="cab-familia">${marcaFamilia()}${BOTON_TEMA}</div>
+<p><a href="/?country=CR">← Volver al listado</a></p>
+<h1>Concurso no disponible</h1>
+<p class="mut">${msg}</p>
+${SCRIPT_TEMA}
 </body></html>`;
 }

@@ -7,6 +7,8 @@
 // El doble opt-in evita que alguien suscriba a terceros y mejora la entrega
 // (menos reportes de spam).
 
+import { SCRIPT_TEMA, htmlAbre, marcaFamilia } from "./familia";
+
 function esc(s: unknown): string {
   return String(s ?? "").replace(/[&<>"']/g, (c) =>
     ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]!)
@@ -49,15 +51,17 @@ export function confirmEmailHtml(base: string, email: string, token: string): st
     Recibimos una solicitud para enviarte el resumen de nuevas licitaciones de Costa Rica a
     <b>${esc(email)}</b>. Para empezar a recibirlo, confirmá con el botón:</p>
   <p style="margin:0 0 20px;">
-    <a href="${esc(url)}" style="display:inline-block;background:#0a66c2;color:#fff;text-decoration:none;padding:11px 20px;border-radius:8px;font-size:15px;font-weight:600;">Confirmar mi correo</a>
+    <a href="${esc(url)}" style="display:inline-block;background:#4189C9;color:#fff;text-decoration:none;padding:11px 20px;border-radius:8px;font-size:15px;font-weight:600;">Confirmar mi correo</a>
   </p>
   <p style="font-size:13px;color:#64748b;margin:0 0 4px;">Si el botón no funciona, copiá este enlace:</p>
-  <p style="font-size:13px;color:#0a66c2;word-break:break-all;margin:0 0 20px;">${esc(url)}</p>
+  <p style="font-size:13px;color:#4189C9;word-break:break-all;margin:0 0 20px;">${esc(url)}</p>
   <p style="font-size:12px;color:#94a3b8;margin:0;">Si no fuiste vos, ignorá este correo: no se enviará nada sin tu confirmación.</p>
 </div></body></html>`;
 }
 
-// Página HTML simple y con la misma estética para las respuestas del flujo.
+// Páginas de respuesta del flujo de suscripción. Con la familia visual: es la
+// primera pantalla que ve alguien que se acaba de suscribir, así que acá el
+// logo también manda (igual que en la pantalla de entrada de OBSERVA).
 export function statusPage(opts: {
   title: string;
   heading: string;
@@ -65,28 +69,31 @@ export function statusPage(opts: {
   base: string;
   tone?: "ok" | "info" | "error";
 }): string {
-  const color =
-    opts.tone === "error" ? "#b42318" : opts.tone === "info" ? "#0a66c2" : "#0f7b4f";
+  // El color del círculo sale de la familia: terracota para los errores y el
+  // acento de la app para todo lo demás.
+  const color = opts.tone === "error" ? "var(--terra)" : "var(--accent)";
   const base = opts.base.replace(/\/$/, "") || "/";
-  return `<!doctype html><html lang="es"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${esc(opts.title)} — Mesoamérica</title>
+  return `${htmlAbre()}
+<title>${esc(opts.title)} — AMIGO · mesoameri.ca</title>
 <style>
-  :root{color-scheme:light}
-  *{box-sizing:border-box}
-  body{margin:0;background:#f7f9fc;color:#1a2330;font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
-       display:flex;min-height:100vh;align-items:center;justify-content:center;padding:20px;}
-  .box{background:#fff;border:1px solid #e5e9f0;border-radius:14px;max-width:460px;width:100%;padding:28px 26px;text-align:center;}
-  .dot{width:44px;height:44px;border-radius:50%;background:${color}14;color:${color};display:flex;align-items:center;justify-content:center;
+  body{display:flex;min-height:100vh;align-items:center;justify-content:center;padding:20px;}
+  .box{background:var(--panel);border:1px solid var(--line);border-radius:14px;
+       max-width:460px;width:100%;padding:28px 26px;text-align:center;}
+  .marca-familia{display:flex;justify-content:center;margin:0 0 22px}
+  .dot{width:44px;height:44px;border-radius:50%;
+       background:color-mix(in oklab, ${color} 16%, var(--panel));color:${color};
+       display:flex;align-items:center;justify-content:center;
        margin:0 auto 14px;font-size:24px;font-weight:700;}
-  h1{font-size:19px;margin:0 0 8px;}
-  p{color:#475569;margin:0 0 18px;overflow-wrap:anywhere;}
-  a.btn{display:inline-block;background:#0a66c2;color:#fff;text-decoration:none;padding:10px 18px;border-radius:8px;font-size:14px;font-weight:600;}
+  h1{font:700 19px/1.25 var(--f-display);margin:0 0 8px;}
+  p{color:var(--muted);margin:0 0 18px;overflow-wrap:anywhere;}
 </style></head>
 <body><div class="box">
+  ${marcaFamilia()}
   <div class="dot">${opts.tone === "error" ? "!" : "✓"}</div>
   <h1>${esc(opts.heading)}</h1>
   <p>${esc(opts.message)}</p>
-  <a class="btn" href="${esc(base)}/?country=CR">Ver las licitaciones</a>
-</div></body></html>`;
+  <a class="btn pri" href="${esc(base)}/?country=CR">Ver las licitaciones</a>
+</div>
+${SCRIPT_TEMA}
+</body></html>`;
 }

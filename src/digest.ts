@@ -1,6 +1,15 @@
-// Render HTML del digest. Standalone, inline CSS, listo para navegador o email.
+// Render HTML del digest, con la familia visual de PlanoExactoCR (ver
+// src/familia.ts): mismo papel, tipografía y componentes que el resto de las
+// apps, acento "cielo", y modo claro/oscuro.
 // Presentación en tarjetas con todos los datos relevantes de cada concurso.
 
+import {
+  BOTON_TEMA,
+  ESTILO_CABECERA,
+  SCRIPT_TEMA,
+  htmlAbre,
+  marcaFamilia,
+} from "./familia";
 import { COUNTRIES, dedupeKey, type Licitacion } from "./schema";
 
 // Etiquetas legibles de las categorías de interés (para chips de filtro y
@@ -170,81 +179,96 @@ function detailHref(l: Licitacion): string {
   return l.source_url;
 }
 
+// La paleta, la tipografía, los radios y los componentes base vienen de
+// familia.css (ver src/familia.ts). Acá solo va lo propio de esta app, y
+// siempre con los tokens de la familia (--panel, --ink, --accent…), nunca con
+// colores a mano: así el modo oscuro funciona solo.
 const STYLE = `
 <style>
   :root {
-    --ink:#1a2330; --muted:#5b6b84; --line:#e5e9f0; --bg:#f7f9fc;
-    --brand:#0a66c2; --brand-ink:#083d73; --new:#fff8e1; --new-line:#f3d98b;
-    --chip:#eef3fb; --chip-ink:#2a4a73; --ok:#0f7b4f;
+    /* Los pocos colores que la familia no define. light-dark() toma el valor
+       que corresponde según el tema (familia.css declara color-scheme), así
+       no hay que repetir un bloque oscuro aparte. */
+    --nuevo-bg: color-mix(in oklab, var(--gold) 12%, var(--panel));
+    --nuevo-line: color-mix(in oklab, var(--gold) 42%, var(--line));
+    --ok: light-dark(#0f7b4f, #46c78d);
+    --ok-ink: light-dark(#ffffff, #052016);
   }
   .ico { width: 1em; height: 1em; flex: 0 0 auto; vertical-align: -0.12em; }
   .flag { width: 20px; height: 15px; border-radius: 2px; vertical-align: -2px; margin-right: 8px;
-          box-shadow: 0 0 0 1px rgba(16,24,40,.08); object-fit: cover; }
+          box-shadow: 0 0 0 1px color-mix(in oklab, var(--ink) 12%, transparent); object-fit: cover; }
   .flag-globe { font-size: 15px; margin-right: 6px; box-shadow: none; }
-  * { box-sizing: border-box; }
-  body { font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-         color: var(--ink); background: var(--bg); margin: 0; padding: 0 16px 48px;
-         overflow-wrap: anywhere; word-break: break-word; }
-  .wrap { max-width: 1180px; margin: 0 auto; }
+  body { padding: 0 16px 48px; overflow-wrap: anywhere; word-break: break-word; }
+  .wrap { max-width: 1180px; }
   .wrap, header.top, .section, .card { max-width: 100%; }
   img, svg { max-width: 100%; }
-  header.top { padding: 28px 0 8px; }
+${ESTILO_CABECERA}
+  header.top { padding: 2px 0 8px; }
+  /* "mesoameri.ca" es el nombre propio de esta app: va en Jost, la misma
+     tipografía con la que la familia escribe sus marcas. */
   .brand { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 12px; }
-  .brand h1 { font-size: 25px; margin: 0; letter-spacing: -0.02em; font-weight: 800; color: var(--brand-ink); }
-  .brand .tag { margin: 0; font-size: 14.5px; color: var(--ink); font-weight: 500; }
+  .brand h1 { font: 700 27px/1 "Jost", var(--f-body); letter-spacing: .04em;
+              margin: 0; color: var(--ink); }
+  .brand h1 i { font-style: normal; color: var(--accent); }
+  /* background:none porque .tag (la etiqueta de categoría de las tarjetas, más
+     abajo) si no le pinta un recuadro al subtítulo del encabezado. */
+  .brand .tag { margin: 0; font-size: 14.5px; color: var(--ink); font-weight: 500;
+                background: none; padding: 0; border-radius: 0; }
   .intro { margin: 8px 0 0; font-size: 13.5px; color: var(--muted); max-width: 760px; line-height: 1.5; }
   .sub { color: var(--muted); margin: 8px 0 0; font-size: 13px; }
   .nav { display: flex; flex-wrap: wrap; gap: 6px; margin: 18px 0 8px; }
-  .nav a { background: #fff; border: 1px solid var(--line); color: var(--brand-ink);
+  .nav a { background: var(--panel); border: 1px solid var(--line); color: var(--accent-text);
            padding: 6px 12px; border-radius: 999px; font-size: 13px; text-decoration: none; }
-  .nav a:hover { border-color: var(--brand); color: var(--brand); }
+  .nav a:hover { border-color: var(--accent); }
   /* Caja de suscripción: con ícono propio y acento para que no se confunda
      con la barra de búsqueda/filtros de más abajo. */
   .subscribe { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
-               background: #eef4fc; border: 1px solid #d7e6f7; border-left: 4px solid var(--brand);
+               background: var(--accent-soft); border: 1px solid var(--line);
+               border-left: 4px solid var(--accent);
                border-radius: 12px; padding: 12px 16px; margin: 20px 0 22px; }
   .subscribe .sub-head { display: flex; align-items: center; gap: 11px; min-width: 0; }
   .subscribe .sub-icon { flex: 0 0 auto; width: 32px; height: 32px; border-radius: 999px;
-                          background: var(--brand); color: #fff; display: flex; align-items: center;
-                          justify-content: center; }
+                          background: var(--accent); color: var(--accent-ink); display: flex;
+                          align-items: center; justify-content: center; }
   .subscribe .sub-icon .ico { width: 1em; height: 1em; }
   .subscribe .sub-txt { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
-  .subscribe .sub-txt strong { font-size: 14px; color: var(--brand-ink); }
+  .subscribe .sub-txt strong { font-size: 14px; color: var(--ink); }
   .subscribe .sub-txt span { font-size: 12.5px; color: var(--muted); }
   .subscribe .sub-row { display: flex; gap: 8px; flex: 1; min-width: 240px; max-width: 420px; }
-  .subscribe input { flex: 1; min-width: 0; border: 1px solid var(--line); border-radius: 8px; padding: 9px 11px;
-                     font-size: 14px; background: #fff; color: var(--ink); }
-  .subscribe button { background: var(--brand); color: #fff; border: none; border-radius: 8px; padding: 9px 16px;
-                      font-size: 14px; font-weight: 600; cursor: pointer; white-space: nowrap; }
-  .subscribe button:hover { background: var(--brand-ink); }
+  .subscribe input { flex: 1; min-width: 0; border: 1px solid var(--line); border-radius: 10px; padding: 9px 11px;
+                     font-size: 14px; background: var(--panel); color: var(--ink); }
+  .subscribe button { background: var(--accent); color: var(--accent-ink); border: 1px solid var(--accent);
+                      border-radius: 10px; padding: 9px 16px;
+                      font: 600 14px/1 var(--f-body); cursor: pointer; white-space: nowrap; }
+  .subscribe button:hover { filter: brightness(1.06); }
   .subscribe .sub-topics { flex-basis: 100%; display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
   .subscribe .sub-topics-label { font-size: 12px; color: var(--muted); }
   .subscribe .sub-topics-list { display: flex; gap: 12px; flex-wrap: wrap; }
-  .sub-topic { display: inline-flex; align-items: center; gap: 5px; font-size: 13px; color: var(--brand-ink);
-               cursor: pointer; white-space: nowrap; }
-  .sub-topic input { width: auto; flex: none; accent-color: var(--brand); cursor: pointer; }
+  .sub-topic { display: inline-flex; align-items: center; gap: 5px; font-size: 13px; color: var(--ink);
+               cursor: pointer; white-space: nowrap; font-weight: 500; }
+  .sub-topic input { width: auto; flex: none; accent-color: var(--accent); cursor: pointer; padding: 0; }
   .country { margin: 26px 0 12px; font-size: 13px; font-weight: 700; letter-spacing: .04em;
              text-transform: uppercase; color: var(--muted); display: flex; align-items: center; gap: 8px; }
   .country::after { content: ""; flex: 1; height: 1px; background: var(--line); }
-  .secnew { background: var(--ok); color: #fff; border-radius: 999px; padding: 1px 9px;
+  .secnew { background: var(--ok); color: var(--ok-ink); border-radius: 999px; padding: 1px 9px;
             font-size: 10.5px; font-weight: 700; text-transform: none; letter-spacing: normal; }
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); gap: 14px; }
-  .card { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 16px 16px 14px;
-          display: flex; flex-direction: column; gap: 10px; box-shadow: 0 1px 2px rgba(16,24,40,.04); }
-  .card.new { background: var(--new); border-color: var(--new-line); }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 16px 16px 14px;
+          display: flex; flex-direction: column; gap: 10px; }
+  .card.new { background: var(--nuevo-bg); border-color: var(--nuevo-line); }
   .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; flex-wrap: wrap; }
   .tags { display: flex; flex-wrap: wrap; gap: 5px; }
-  .tag { background: var(--chip); color: var(--chip-ink); border-radius: 6px;
+  .tag { background: var(--accent-soft); color: var(--accent-text); border-radius: 6px;
          padding: 2px 8px; font-size: 11.5px; font-weight: 600; }
-  .pill-new { background: var(--ok); color: #fff; border-radius: 999px; padding: 2px 9px;
+  .pill-new { background: var(--ok); color: var(--ok-ink); border-radius: 999px; padding: 2px 9px;
               font-size: 11px; font-weight: 700; white-space: nowrap; }
   .head { display: flex; flex-direction: column; gap: 3px; }
-  .title { font-size: 16px; font-weight: 600; line-height: 1.4; margin: 0; overflow-wrap: anywhere; }
+  .title { font: 600 16px/1.4 var(--f-body); margin: 0; overflow-wrap: anywhere; color: var(--ink); }
   .entity { color: var(--muted); font-size: 13px; margin: 0; display: flex; align-items: center; gap: 6px; min-width: 0; }
   .entity .etxt { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .mrow { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; }
-  .monto { display: inline-flex; align-items: baseline; gap: 5px; font-size: 20px; font-weight: 700;
-           color: var(--brand-ink); white-space: nowrap; }
+  .monto { display: inline-flex; align-items: baseline; gap: 5px; font: 600 20px/1.1 var(--f-mono);
+           font-variant-numeric: tabular-nums; color: var(--ink); white-space: nowrap; }
   .monto .ico { align-self: center; }
   .closeat { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; color: var(--muted); white-space: nowrap; }
   .detail { display: none; }
@@ -260,22 +284,21 @@ const STYLE = `
   .procno { display: inline-flex; align-items: center; gap: 4px; min-width: 0;
             font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: var(--muted); }
   .procno .ptxt { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .vermas { border: none; background: none; color: var(--brand); cursor: pointer; flex: 0 0 auto;
-            display: inline-flex; align-items: center; gap: 4px; font-size: 13px; font-weight: 600; padding: 4px 2px; }
-  .vermas:hover { color: var(--brand-ink); }
+  .vermas { border: none; background: none; color: var(--accent-text); cursor: pointer; flex: 0 0 auto;
+            display: inline-flex; align-items: center; gap: 4px; font: 600 13px/1 var(--f-body); padding: 4px 2px; }
+  .vermas:hover { opacity: .75; }
   .vermas .ico { transition: transform .15s ease; }
   .card.open .vermas .ico { transform: rotate(180deg); }
-  .btn { background: var(--brand); color: #fff; text-decoration: none; padding: 7px 14px;
-         border-radius: 8px; font-size: 13px; font-weight: 600; white-space: nowrap; display: inline-block; }
-  .btn:hover { background: var(--brand-ink); }
-  .btn-ghost { background: #fff; color: var(--brand-ink); border: 1px solid var(--line);
-               display: inline-flex; align-items: center; gap: 5px; }
-  .btn-ghost:hover { background: #fff; border-color: var(--brand); color: var(--brand); }
-  .empty { background:#fff; border:1px solid var(--line); border-radius:12px; padding:28px; text-align:center; color:var(--muted); }
+  /* .btn viene de familia.css (borde + papel); .btn.pri es el de acento.
+     Acá solo se ajusta el tamaño, que en las tarjetas va más compacto. */
+  .btn { padding: 7px 14px; font-size: 13px; white-space: nowrap; border-radius: 10px; }
+  .btn.pri:hover { filter: brightness(1.06); }
+  .empty { background: var(--panel); border: 1px solid var(--line); border-radius: 12px;
+           padding: 28px; text-align: center; color: var(--muted); }
   /* Barra de búsqueda y filtros: ícono de lupa propio y fondo blanco en
      bloque (a diferencia de la caja de suscripción, de arriba, que es azul
      con ícono de sobre) para que se lean como dos cosas distintas. */
-  .filters { position: sticky; top: 0; z-index: 5; background: #fff;
+  .filters { position: sticky; top: 0; z-index: 5; background: var(--panel);
              border: 1px solid var(--line); border-radius: 12px;
              padding: 12px 14px 10px; margin-bottom: 4px; }
   .filters .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
@@ -283,36 +306,38 @@ const STYLE = `
   .search-wrap .ico { position: absolute; left: 13px; color: var(--muted); pointer-events: none; }
   .filters input[type=search] { width: 100%; border: 1px solid var(--line);
              border-radius: 999px; padding: 8px 14px 8px 34px; font-size: 14px; background: var(--bg); color: var(--ink); }
-  .filters select { border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; font-size: 13px; background: #fff; color: var(--ink); }
+  .filters select { border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px;
+             font-size: 13px; background: var(--panel); color: var(--ink); }
   .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
-  .chip { background: #fff; border: 1px solid var(--line); color: var(--chip-ink); cursor: pointer;
-          padding: 5px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 600; }
-  .chip:hover { border-color: var(--brand); }
-  .chip.on { background: var(--brand); color: #fff; border-color: var(--brand); }
+  .chip { background: var(--panel); border: 1px solid var(--line); color: var(--ink); cursor: pointer;
+          padding: 5px 12px; border-radius: 999px; font: 600 12.5px/1.25 var(--f-body); }
+  .chip:hover { border-color: var(--accent); }
+  .chip.on { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
   .chip .n { opacity: .7; font-weight: 600; margin-left: 4px; }
   .count { color: var(--muted); font-size: 13px; margin: 12px 0 2px; }
   .toprt { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
   .closebadge { border-radius: 999px; padding: 2px 9px; font-size: 11px; font-weight: 700; white-space: nowrap; }
-  .closebadge.urgent { background: #fde8e8; color: #b42318; }
-  .closebadge.soon   { background: #fef3d7; color: #9a6a00; }
-  .closebadge.ok     { background: #eef3fb; color: #2a4a73; }
-  .closebadge.past   { background: #eceff3; color: #64748b; }
+  /* Avisos de cierre y color por fuente: cada uno conserva su tono en los dos
+     temas (en oscuro, fondo apagado y texto claro del mismo color). */
+  .closebadge.urgent { background: light-dark(#fde8e8, #3a1b18); color: light-dark(#b42318, #ff9c8f); }
+  .closebadge.soon   { background: light-dark(#fef3d7, #342814); color: light-dark(#9a6a00, #f0cf62); }
+  .closebadge.ok     { background: var(--accent-soft); color: var(--accent-text); }
+  .closebadge.past   { background: light-dark(#eceff3, #1b2220); color: var(--muted); }
   .srcbadge { border-radius: 4px; padding: 2px 7px; font-size: 10.5px; font-weight: 700;
               letter-spacing: .03em; text-transform: uppercase; white-space: nowrap; }
-  .srcbadge.src-sicop { background: #e4edf7; color: #083d73; }
-  .srcbadge.src-pa    { background: #fbe8e6; color: #8a2a1f; }
-  .srcbadge.src-bid   { background: #e8f1e4; color: #2d5e1b; }
-  .srcbadge.src-wb    { background: #efe7f7; color: #5a3a86; }
-  .srcbadge.src-un    { background: #e4f0f7; color: #175a8a; }
-  .srcbadge.src-x     { background: #eceff3; color: #475569; }
+  .srcbadge.src-sicop { background: light-dark(#e4edf7, #11253a); color: light-dark(#083d73, #8fc2f2); }
+  .srcbadge.src-pa    { background: light-dark(#fbe8e6, #351a16); color: light-dark(#8a2a1f, #f0a295); }
+  .srcbadge.src-bid   { background: light-dark(#e8f1e4, #16240f); color: light-dark(#2d5e1b, #a6d492); }
+  .srcbadge.src-wb    { background: light-dark(#efe7f7, #211733); color: light-dark(#5a3a86, #c0a9e8); }
+  .srcbadge.src-un    { background: light-dark(#e4f0f7, #0f2430); color: light-dark(#175a8a, #8ac6e8); }
+  .srcbadge.src-x     { background: light-dark(#eceff3, #1b2220); color: light-dark(#475569, #9aa8a3); }
   .star { border: none; background: none; cursor: pointer; font-size: 18px; line-height: 1;
-          color: #c4ccd8; padding: 0 2px; }
-  .star.on { color: #f1b400; }
-  .star:hover { color: #f1b400; }
+          color: var(--line); padding: 0 2px; }
+  .star.on, .star:hover { color: var(--gold); }
   .selects { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 9px; }
   .selects select { flex: 1; min-width: 160px; }
-  .noresults { display:none; background:#fff; border:1px solid var(--line); border-radius:12px;
-               padding:28px; text-align:center; color:var(--muted); margin-top:12px; }
+  .noresults { display: none; background: var(--panel); border: 1px solid var(--line); border-radius: 12px;
+               padding: 28px; text-align: center; color: var(--muted); margin-top: 12px; }
   @media (max-width: 560px) {
     body { padding: 0 10px 40px; font-size: 14.5px; }
     .brand h1 { font-size: 20px; }
@@ -333,9 +358,12 @@ const STYLE = `
     .fact .v { font-size: 13.5px; }
     .nav { gap: 5px; }
     .nav a { padding: 5px 10px; font-size: 12.5px; }
-    .subscribe { flex-direction: column; align-items: stretch; gap: 10px; }
+    /* flex-wrap: nowrap es necesario: en columna, una caja que envuelve toma
+       el ancho de su contenido en vez del ancho disponible, y la caja se
+       salía de la pantalla en celular. */
+    .subscribe { flex-direction: column; align-items: stretch; gap: 10px; flex-wrap: nowrap; }
     .subscribe .sub-row { max-width: none; min-width: 0; }
-    .subscribe .sub-topics { flex-direction: column; align-items: flex-start; gap: 6px; }
+    .subscribe .sub-topics { flex-direction: column; align-items: flex-start; gap: 6px; flex-basis: auto; }
   }
 </style>
 `;
@@ -510,7 +538,7 @@ function pdfButton(l: Licitacion): string {
   const seq = raw && typeof raw.cartelSeq === "string" ? raw.cartelSeq : "00";
   const href = `/cartel?no=${encodeURIComponent(l.source_id!)}&seq=${encodeURIComponent(seq)}&pdf=1`;
   return (
-    `<a class="btn btn-ghost" href="${esc(href)}" target="_blank" rel="noopener">` +
+    `<a class="btn" href="${esc(href)}" target="_blank" rel="noopener">` +
     `${icon("download")}Ficha PDF</a>`
   );
 }
@@ -521,9 +549,9 @@ function detailButton(l: Licitacion): string {
   const href = detailHref(l);
   const internal =
     l.source === "sicop_cr" && l.source_id && /^\d+$/.test(l.source_id);
-  if (internal) return `<a class="btn" href="${esc(href)}">Ver detalle →</a>`;
+  if (internal) return `<a class="btn pri" href="${esc(href)}">Ver detalle →</a>`;
   return (
-    `<a class="btn" href="${esc(href)}" target="_blank" rel="noopener">` +
+    `<a class="btn pri" href="${esc(href)}" target="_blank" rel="noopener">` +
     `Abrir en origen ↗</a>`
   );
 }
@@ -732,14 +760,16 @@ export function renderDigest(lics: Licitacion[], opts: DigestOptions = {}): stri
     "Dominicana — obra pública, salud, educación, ambiente, tecnología y más — tomadas directo de " +
     "SICOP, PanamaCompra, BID, PNUD y Banco Mundial.";
 
-  return `<!doctype html><html lang="es"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+  return `${htmlAbre()}
 <meta name="description" content="${esc(metaDesc)}">
 <title>${esc(title)}</title>${STYLE}</head>
-<body><div class="wrap">
+<body>
+<div class="franja"></div>
+<div class="wrap">
+<div class="cab-familia">${marcaFamilia()}${BOTON_TEMA}</div>
 <header class="top">
   <div class="brand">
-    <h1>mesoameri.ca</h1>
+    <h1>mesoameri<i>.ca</i></h1>
     <p class="tag">${esc(heroTag)}</p>
   </div>
   <p class="intro">Rastreamos todos los días las licitaciones abiertas en la región — obra pública,
@@ -753,7 +783,9 @@ ${subscribeBox}
 ${filters}
 ${body}
 <div class="noresults" id="noresults">No hay concursos que coincidan con el filtro.</div>
+<footer class="pie">Una app de <a href="https://planoexactocr.com/">PlanoExactoCR</a> · datos tomados de las fuentes oficiales de cada país</footer>
 </div>
+${SCRIPT_TEMA}
 ${sections.length ? FILTER_SCRIPT : ""}
 </body></html>`;
 }
