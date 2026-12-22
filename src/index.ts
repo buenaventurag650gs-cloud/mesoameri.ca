@@ -287,11 +287,18 @@ export default {
   },
 
   async scheduled(event: ScheduledEvent, env: Env, ctx: ExecutionContext): Promise<void> {
-    // Dos crons:
+    // Tres crons:
+    //  - 12:30 UTC (6:30am CR): solo República Dominicana (ver SOLO_RD abajo)
     //  - diario 13:00 UTC (7am CR): buscar + clasificar + guardar + enviar correo
     //  - cada 2 horas: completar el detalle pendiente (sin búsquedas compitiendo)
     const cron = (event as { cron?: string }).cron ?? "";
-    if (cron === "0 13 * * *") {
+    if (cron === "30 12 * * *") {
+      ctx.waitUntil(
+        runPipeline(env, false, SOLO_RD)
+          .then((s) => console.log("pipeline RD:", s))
+          .catch((e) => console.error("scheduled RD error:", (e as Error).message))
+      );
+    } else if (cron === "0 13 * * *") {
       ctx.waitUntil(
         runPipeline(env)
           .then((s) => console.log("pipeline:", s))
@@ -438,11 +445,20 @@ async function sendDailyDigest(env: Env, force = false): Promise<Record<string, 
 //
 // Cada fuente multilateral corre en su propio día (nunca dos pesadas juntas),
 // así el pico diario es ~49 subrequests (39 SICOP + 1 Panamá + 9 multilateral),
-// justo bajo el límite. El detalle de SICOP (presupuesto, tipo, apertura…)
-// ya no se enriquece aquí — lo completa el cron de cada 2 horas, que no
-// compite por este mismo presupuesto.
+// justo bajo el límite de 50 del plan gratuito. El detalle de SICOP
+// (presupuesto, tipo, apertura…) ya no se enriquece aquí — lo completa el cron
+// de cada 2 horas, que no compite por este mismo presupuesto.
+//
+// República Dominicana NO corre acá: con 49 de 50 ya usados, un solo reintento
+// de Panamá o de RD dejaría sin llamadas a la fuente multilateral del día (y en
+// silencio). Como el límite es POR corrida, RD corre en su propio cron a las
+// 12:30 UTC (media hora antes del digest, así sus datos ya están guardados
+// cuando se arma el correo) y ahí tiene las 50 llamadas para ella sola.
 // Si se llama desde /admin/run?all=1, corre todo sin rotación (diagnóstico).
-function activeFetchers(allSources = false): typeof FETCHERS {
+export const SOLO_RD = ["dominicana_dgcp"];
+
+function activeFetchers(allSources = false, soloFuentes?: string[]): typeof FETCHERS {
+  if (soloFuentes) return FETCHERS.filter(({ name }) => soloFuentes.includes(name));
   if (allSources) return FETCHERS;
   const dow = new Date().getUTCDay(); // 0=dom, 1=lun … 6=sáb
   return FETCHERS.filter(({ name }) => {
@@ -450,6 +466,7 @@ function activeFetchers(allSources = false): typeof FETCHERS {
     if (name === "panama_dgcp")  return true;               // siempre (1 request)
     if (name === "guatecompras") return true;               // siempre (0 requests)
     if (name === "honducompras") return true;               // siempre (0 requests)
+    if (name === "dominicana_dgcp") return false;           // corre en su propio cron (12:30)
     if (name === "bid")          return [1, 4].includes(dow); // lun, jue
     if (name === "undp")         return [2, 5].includes(dow); // mar, vie
     if (name === "world_bank")   return [3, 6].includes(dow); // mié, sáb
@@ -457,13 +474,17 @@ function activeFetchers(allSources = false): typeof FETCHERS {
   });
 }
 
-async function runPipeline(env: Env, allSources = false): Promise<Record<string, unknown>> {
+async function runPipeline(
+  env: Env,
+  allSources = false,
+  soloFuentes?: string[]
+): Promise<Record<string, unknown>> {
   const storage = new Storage(env.DB);
 
   const perSource: Record<string, unknown> = {};
   let totalRelevant = 0;
 
-  const fetchers = activeFetchers(allSources);
+  const fetchers = activeFetchers(allSources, soloFuentes);
   for (const { name, fn, enrich } of fetchers) {
     const startedAt = new Date().toISOString();
     let lics: Licitacion[] = [];

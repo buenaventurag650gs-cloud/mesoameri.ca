@@ -105,8 +105,14 @@ ver qué fetcher falló y con qué mensaje.
 1. **BCIE** — adquisiciones.bcie.org bloquea scraping directo (confirmado);
    su portal de datos abiertos (datosabiertos.bcie.org) solo tiene el plan de
    adquisiciones, no licitaciones vigentes — descartado por ahora
-2. **CompraNet** (México) — regional sur
-3. **COMPRASAL** (El Salvador) — requiere sesión
+2. **México sur** — no hay fuente federal usable (CompraNet no publica en el
+   estándar OCDS); lo que sí existe son portales estatales sueltos, entre
+   ellos Yucatán (INAIP) y Quintana Roo (SESAEQROO, vía Plataforma Digital
+   Nacional) — habría que conectarlos estado por estado
+3. **El Salvador, Nicaragua y Belice** — ninguno publica en el estándar OCDS
+   (no existen extractores para ellos en kingfisher-collect, la herramienta
+   oficial de Open Contracting). COMPRASAL (SV) es un sistema a la medida de
+   2004 y requiere sesión. Habría que raspar los portales página por página
 
 Ya agregados: SICOP CR (`sicop_cr.ts`), **PanamaCompra V3** (`panama_dgcp.ts`
 — API REST real en `apisv3.panamacompra.gob.pa/busqueda/proceso-lista-publico`,
@@ -126,7 +132,13 @@ aparte en GitHub Actions — ver `scripts/actualizar_honducompras.py` y
 `181.210.15.175/datosabiertos/HC1/` — una IP del gobierno hondureño, sin
 CDN, intermitente: si un día está caída, el robot simplemente no actualiza
 el archivo ese día y reintenta al día siguiente, sin romper lo que ya
-había), BID, PNUD y Banco Mundial.
+había), **República Dominicana** (`dominicana_dgcp.ts` — API de datos
+abiertos de la DGCP, con filtros reales del lado del servidor: una sola
+llamada trae la ventana completa, igual que Panamá y sin robot de por medio.
+Es la fuente más rica: monto estimado con divisa, fecha de cierre, apertura
+de sobres y enlace directo a la ficha. Corre en su **propio cron a las 12:30
+UTC**, no en la corrida diaria, porque esa ya usa 49 de las 50 llamadas que
+permite el plan gratuito), BID, PNUD y Banco Mundial.
 
 Agregar un fetcher nuevo = un archivo en `src/fetchers/` que exporta
 `async function fetchX(env: FetcherEnv): Promise<Licitacion[]>` y

@@ -146,6 +146,9 @@ function getProcNo(l: Licitacion): string {
 function getSourceLabel(l: Licitacion): string {
   if (l.source === "sicop_cr") return "SICOP";
   if (l.source === "panama_dgcp") return "PanamaCompra";
+  if (l.source === "guatecompras") return "Guatecompras";
+  if (l.source === "honducompras") return "HonduCompras";
+  if (l.source === "dominicana_dgcp") return "ComprasRD";
   if (l.source === "bid") return "BID";
   if (l.source === "world_bank") return "Banco Mundial";
   if (l.source === "undp") {
@@ -160,6 +163,9 @@ function getSourceLabel(l: Licitacion): string {
 function getSourceClass(l: Licitacion): string {
   if (l.source === "sicop_cr") return "src-sicop";
   if (l.source === "panama_dgcp") return "src-pa";
+  if (l.source === "guatecompras") return "src-gt";
+  if (l.source === "honducompras") return "src-hn";
+  if (l.source === "dominicana_dgcp") return "src-do";
   if (l.source === "bid") return "src-bid";
   if (l.source === "world_bank") return "src-wb";
   if (l.source === "undp") return "src-un";
@@ -332,6 +338,9 @@ ${ESTILO_CABECERA}
               letter-spacing: .03em; text-transform: uppercase; white-space: nowrap; }
   .srcbadge.src-sicop { background: light-dark(#e4edf7, #11253a); color: light-dark(#083d73, #8fc2f2); }
   .srcbadge.src-pa    { background: light-dark(#fbe8e6, #351a16); color: light-dark(#8a2a1f, #f0a295); }
+  .srcbadge.src-gt    { background: light-dark(#faf0dc, #332a14); color: light-dark(#8a5a0f, #e8c27a); }
+  .srcbadge.src-hn    { background: light-dark(#e0f2ef, #0f2a26); color: light-dark(#11645a, #86d4c8); }
+  .srcbadge.src-do    { background: light-dark(#fbe7f0, #33161f); color: light-dark(#8a2050, #f09bbd); }
   .srcbadge.src-bid   { background: light-dark(#e8f1e4, #16240f); color: light-dark(#2d5e1b, #a6d492); }
   .srcbadge.src-wb    { background: light-dark(#efe7f7, #211733); color: light-dark(#5a3a86, #c0a9e8); }
   .srcbadge.src-un    { background: light-dark(#e4f0f7, #0f2430); color: light-dark(#175a8a, #8ac6e8); }

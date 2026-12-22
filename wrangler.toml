@@ -15,7 +15,11 @@ routes = [
 #  - 13:00 UTC (7:00am CR): buscar concursos, clasificar, guardar y enviar correo
 #  - cada 2 horas: completar el detalle (presupuesto, tipo, etc.) de los pendientes
 [triggers]
-crons = ["0 13 * * *", "0 */2 * * *"]
+# 12:30 UTC → solo República Dominicana (una llamada, con su propio presupuesto
+#             de subrequests; ver SOLO_RD y activeFetchers en src/index.ts)
+# 13:00 UTC → corrida diaria completa + envío del digest
+# cada 2h   → completar el detalle pendiente de SICOP
+crons = ["30 12 * * *", "0 13 * * *", "0 */2 * * *"]
 
 # D1 — base de datos SQLite serverless
 # Correr: wrangler d1 create mesoamerica-db
