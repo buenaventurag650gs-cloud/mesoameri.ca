@@ -17,11 +17,24 @@ binding = "DB"
 database_name = "mesoamerica-db"
 database_id = "f81c5c39-c605-4ea2-be52-bd7322fd76eb"
 
+# Cuenta propia para entrar al sitio (correo + enlace de un solo uso, aprobación
+# manual desde el admin de planoexactocr.com). Usa la MISMA base D1 compartida
+# "planoexactocr-usuarios" que ya usan OBSERVA, PULSO, Atlas, Calibrador y Escucha,
+# con un binding distinto ("DB_CUENTAS") porque "DB" ya está tomado por la base de
+# licitaciones de esta app. Ver src/acceso.ts.
+[[d1_databases]]
+binding = "DB_CUENTAS"
+database_name = "planoexactocr-usuarios"
+
 # Variables públicas (cambialas desde el dashboard o con wrangler secret)
 [vars]
 USER_AGENT = "mesoamerica-bot/0.1 (+contact: set CONTACT_EMAIL secret)"
 # Base para los enlaces del correo (cambiar al dominio propio cuando exista)
 PUBLIC_URL = "https://mesoameri-ca.buenaventurag650gs.workers.dev"
+# Dominio del panel al que apuntan los avisos de cuentas nuevas, y correo que los
+# recibe (igual que las demás apps de la familia).
+DOMINIO = "planoexactocr.com"
+AVISOS_A = "planoexactocr@gmail.com"
 
 # Secrets (configurar aparte con: wrangler secret put NOMBRE o en el dashboard)
 # - CONTACT_EMAIL        → email para User-Agent (requerido por algunos portales)

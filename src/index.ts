@@ -25,9 +25,11 @@ import {
   unsubscribeUrl,
   validEmail,
 } from "./subscribe";
+import { exigirCuenta, initDB as initDBAcceso, manejarAcceso } from "./acceso";
 
 export interface Env {
   DB: D1Database;
+  DB_CUENTAS: D1Database;
   USER_AGENT: string;
   ADMIN_TOKEN?: string;
   CONTACT_EMAIL?: string;
@@ -36,10 +38,32 @@ export interface Env {
   DIGEST_EMAIL_TO?: string;
   DIGEST_EMAIL_FROM?: string;
   PUBLIC_URL?: string;
+  // Candado de acceso al sitio (correo + enlace, aprobación manual)
+  DOMINIO?: string;
+  AVISOS_A?: string;
+  CORREO_DE?: string;
 }
 
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
+    // Candado de acceso: todo el sitio pide cuenta propia (correo + enlace de un solo
+    // uso), aprobada a mano desde el admin de planoexactocr.com — mismo mecanismo que
+    // OBSERVA, PULSO, Atlas, Calibrador y Escucha. Ver src/acceso.ts.
+    if (!env.DB_CUENTAS) return new Response("Falta la base de cuentas (D1).", { status: 503 });
+    await initDBAcceso(env);
+    const CFG_ACCESO = {
+      app: "mesoamerica",
+      cookie: "meso_u",
+      marca: "mesoamérica",
+      etiqueta: "mesoamérica",
+      acento: "cielo",
+      sub: "Licitaciones públicas vigentes en Centroamérica, Panamá y República Dominicana.",
+    };
+    const respAcceso = await manejarAcceso(request, env, CFG_ACCESO);
+    if (respAcceso) return respAcceso;
+    const { us, redir } = await exigirCuenta(request, env, CFG_ACCESO);
+    if (!us) return redir!;
+
     const url = new URL(request.url);
     const storage = new Storage(env.DB);
 
