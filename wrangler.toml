@@ -3,6 +3,14 @@ main = "src/index.ts"
 compatibility_date = "2026-11-01"
 compatibility_flags = ["nodejs_compat"]
 
+# Subdominio propio bajo la misma zona planoexactocr.com, igual que OBSERVA/PULSO.
+# workers_dev = false: sin la dirección pública *.workers.dev, para que no haya una
+# segunda puerta de entrada al sitio además de mesoamerica.planoexactocr.com.
+workers_dev = false
+routes = [
+  { pattern = "mesoamerica.planoexactocr.com", custom_domain = true }
+]
+
 # Crons:
 #  - 13:00 UTC (7:00am CR): buscar concursos, clasificar, guardar y enviar correo
 #  - cada 2 horas: completar el detalle (presupuesto, tipo, etc.) de los pendientes
@@ -29,8 +37,8 @@ database_name = "planoexactocr-usuarios"
 # Variables públicas (cambialas desde el dashboard o con wrangler secret)
 [vars]
 USER_AGENT = "mesoamerica-bot/0.1 (+contact: set CONTACT_EMAIL secret)"
-# Base para los enlaces del correo (cambiar al dominio propio cuando exista)
-PUBLIC_URL = "https://mesoameri-ca.buenaventurag650gs.workers.dev"
+# Base para los enlaces del correo
+PUBLIC_URL = "https://mesoamerica.planoexactocr.com"
 # Dominio del panel al que apuntan los avisos de cuentas nuevas, y correo que los
 # recibe (igual que las demás apps de la familia).
 DOMINIO = "planoexactocr.com"
