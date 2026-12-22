@@ -74,7 +74,7 @@ export function statusPage(opts: {
   const color = opts.tone === "error" ? "var(--terra)" : "var(--accent)";
   const base = opts.base.replace(/\/$/, "") || "/";
   return `${htmlAbre()}
-<title>${esc(opts.title)} — AMIGO · mesoameri.ca</title>
+<title>${esc(opts.title)} — mesoameri.ca</title>
 <style>
   body{display:flex;min-height:100vh;align-items:center;justify-content:center;padding:20px;}
   .box{background:var(--panel);border:1px solid var(--line);border-radius:14px;

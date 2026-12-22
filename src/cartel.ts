@@ -397,7 +397,7 @@ function detailPage(
     : "";
 
   return `${htmlAbre()}
-<title>${esc(title) || "Concurso"} — SICOP · AMIGO</title>
+<title>${esc(title) || "Concurso"} — SICOP · mesoameri.ca</title>
 <style>
   /* Paleta, tipografía y .btn vienen de familia.css (ver src/familia.ts).
      Acá solo va lo propio de la ficha. */
@@ -521,7 +521,7 @@ ${autoPrint ? `<script>window.addEventListener('load',function(){setTimeout(func
 
 function errorPage(msg: string): string {
   return `${htmlAbre()}
-<title>Concurso no disponible — AMIGO</title>
+<title>Concurso no disponible — mesoameri.ca</title>
 <style>
   body{max-width:640px;margin:0 auto;padding:0 16px 48px;}
   .cab-familia{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 0 24px;}

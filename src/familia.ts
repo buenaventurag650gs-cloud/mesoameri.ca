@@ -10,8 +10,8 @@
 //
 // A esta app le corresponde el acento "cielo" (#4189C9 claro / #61B3FC
 // oscuro), que es el que ya tiene asignado en la portada de planoexactocr.com.
-// En la familia esta app se llama AMIGO; "mesoameri.ca" es su dirección y su
-// nombre público propio.
+// En la familia esta app se llama "mesoamérica" (sin un nombre en clave
+// aparte); "mesoameri.ca" es su dirección.
 //
 // El modo oscuro ya viene resuelto en familia.css: sigue la preferencia del
 // sistema por defecto, y se puede forzar con data-theme="dark" | "light".
@@ -25,8 +25,8 @@ const LOGO_CLARO = "https://planoexactocr.com/assets/img/logo-mark.svg";
 const LOGO_OSCURO = "https://planoexactocr.com/assets/img/logo-mark-oscuro.svg";
 const PORTADA = "https://planoexactocr.com/";
 
-export const ACENTO = "cielo"; // acento de AMIGO en la familia
-export const APP_NOMBRE = "AMIGO"; // nombre de la app dentro de la familia
+export const ACENTO = "cielo"; // acento de mesoamérica en la familia
+export const APP_NOMBRE = "mesoamérica"; // nombre de la app dentro de la familia
 
 // Apertura del documento. El script va INLINE y antes de cualquier estilo a
 // propósito: si se cargara después, la página aparecería un instante en claro
