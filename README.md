@@ -102,18 +102,24 @@ ver qué fetcher falló y con qué mensaje.
 
 ## Fetchers por agregar (orden sugerido)
 
-1. **Guatecompras** (OCDS vía Ministerio de Finanzas de Guatemala)
-2. **BCIE** — adquisiciones.bcie.org bloquea scraping directo (confirmado);
+1. **BCIE** — adquisiciones.bcie.org bloquea scraping directo (confirmado);
    su portal de datos abiertos (datosabiertos.bcie.org) solo tiene el plan de
    adquisiciones, no licitaciones vigentes — descartado por ahora
-3. **CompraNet** (México) — regional sur
-4. **COMPRASAL** (El Salvador) — requiere sesión
-5. **HonduCompras** (Honduras) — poco documentado
+2. **CompraNet** (México) — regional sur
+3. **COMPRASAL** (El Salvador) — requiere sesión
+4. **HonduCompras** (Honduras) — poco documentado
 
 Ya agregados: SICOP CR (`sicop_cr.ts`), **PanamaCompra V3** (`panama_dgcp.ts`
 — API REST real en `apisv3.panamacompra.gob.pa/busqueda/proceso-lista-publico`,
 sin login; el portal de datos abiertos OCDS de Panamá dejó de actualizarse a
-mediados de 2024, así que no se usó), BID, PNUD y Banco Mundial.
+mediados de 2024, así que no se usó), **Guatecompras** (`guatecompras.ts` —
+OCDS del Ministerio de Finanzas; a diferencia de SICOP/Panamá no tiene API de
+búsqueda en vivo, publica un ZIP mensual con TODO el país sin filtrar, así
+que el filtrado pesado se hace aparte en GitHub Actions — ver
+`scripts/actualizar_guatecompras.py` y
+`.github/workflows/actualizar_guatecompras.yml` — y el Worker solo lee el
+resultado ya filtrado en `data/guatecompras_vigentes.json`, igual que hace
+OBSERVA con sus indicadores), BID, PNUD y Banco Mundial.
 
 Agregar un fetcher nuevo = un archivo en `src/fetchers/` que exporta
 `async function fetchX(env: FetcherEnv): Promise<Licitacion[]>` y

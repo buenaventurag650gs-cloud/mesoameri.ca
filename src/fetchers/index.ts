@@ -3,6 +3,7 @@
 import type { Licitacion } from "../schema";
 import type { FetcherEnv } from "./base";
 import { fetchBid } from "./bid";
+import { fetchGuatecompras } from "./guatecompras";
 import { fetchPanamaDgcp } from "./panama_dgcp";
 import { fetchSicopCr, type EnrichStats } from "./sicop_cr";
 import { fetchUndp } from "./undp";
@@ -25,6 +26,7 @@ export interface FetcherDef {
 export const FETCHERS: FetcherDef[] = [
   { name: "sicop_cr",     fn: fetchSicopCr },
   { name: "panama_dgcp",  fn: fetchPanamaDgcp },
+  { name: "guatecompras", fn: fetchGuatecompras },
   { name: "bid",          fn: fetchBid },
   { name: "undp",         fn: fetchUndp },
   { name: "world_bank",   fn: fetchWorldBank },
