@@ -89,7 +89,7 @@ export function renderDigestEmail(
   <table style="width:100%;border-collapse:collapse;">${items}</table>
   ${extra}
   <p style="margin:22px 0 0;">
-    <a href="${esc(base)}/?country=CR" style="display:inline-block;background:#0a66c2;color:#fff;text-decoration:none;padding:10px 18px;border-radius:8px;font-size:14px;font-weight:600;">Ver todas las licitaciones →</a>
+    <a href="${esc(base)}/?country=CR" style="display:inline-block;background:#4189C9;color:#fff;text-decoration:none;padding:10px 18px;border-radius:8px;font-size:14px;font-weight:600;">Ver todas las licitaciones →</a>
   </p>
   <p style="color:#94a3b8;font-size:12px;margin-top:24px;">Enviado automáticamente por Mesoamérica. Fuente: SICOP (Costa Rica).${
     unsubUrl

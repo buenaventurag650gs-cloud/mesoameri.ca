@@ -49,10 +49,10 @@ export function confirmEmailHtml(base: string, email: string, token: string): st
     Recibimos una solicitud para enviarte el resumen de nuevas licitaciones de Costa Rica a
     <b>${esc(email)}</b>. Para empezar a recibirlo, confirmá con el botón:</p>
   <p style="margin:0 0 20px;">
-    <a href="${esc(url)}" style="display:inline-block;background:#0a66c2;color:#fff;text-decoration:none;padding:11px 20px;border-radius:8px;font-size:15px;font-weight:600;">Confirmar mi correo</a>
+    <a href="${esc(url)}" style="display:inline-block;background:#4189C9;color:#fff;text-decoration:none;padding:11px 20px;border-radius:8px;font-size:15px;font-weight:600;">Confirmar mi correo</a>
   </p>
   <p style="font-size:13px;color:#64748b;margin:0 0 4px;">Si el botón no funciona, copiá este enlace:</p>
-  <p style="font-size:13px;color:#0a66c2;word-break:break-all;margin:0 0 20px;">${esc(url)}</p>
+  <p style="font-size:13px;color:#4189C9;word-break:break-all;margin:0 0 20px;">${esc(url)}</p>
   <p style="font-size:12px;color:#94a3b8;margin:0;">Si no fuiste vos, ignorá este correo: no se enviará nada sin tu confirmación.</p>
 </div></body></html>`;
 }
@@ -66,7 +66,7 @@ export function statusPage(opts: {
   tone?: "ok" | "info" | "error";
 }): string {
   const color =
-    opts.tone === "error" ? "#b42318" : opts.tone === "info" ? "#0a66c2" : "#0f7b4f";
+    opts.tone === "error" ? "#b42318" : opts.tone === "info" ? "#4189C9" : "#0f7b4f";
   const base = opts.base.replace(/\/$/, "") || "/";
   return `<!doctype html><html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -81,7 +81,7 @@ export function statusPage(opts: {
        margin:0 auto 14px;font-size:24px;font-weight:700;}
   h1{font-size:19px;margin:0 0 8px;}
   p{color:#475569;margin:0 0 18px;overflow-wrap:anywhere;}
-  a.btn{display:inline-block;background:#0a66c2;color:#fff;text-decoration:none;padding:10px 18px;border-radius:8px;font-size:14px;font-weight:600;}
+  a.btn{display:inline-block;background:#4189C9;color:#fff;text-decoration:none;padding:10px 18px;border-radius:8px;font-size:14px;font-weight:600;}
 </style></head>
 <body><div class="box">
   <div class="dot">${opts.tone === "error" ? "!" : "✓"}</div>

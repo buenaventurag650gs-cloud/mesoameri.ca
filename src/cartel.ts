@@ -398,7 +398,7 @@ function detailPage(
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title) || "Concurso"} — SICOP</title>
 <style>
-  :root{--ink:#1a2330;--muted:#64748b;--line:#e5e9f0;--brand:#0a66c2;--brand-ink:#083d73;--bg:#f7f9fc;}
+  :root{--ink:#1a2330;--muted:#64748b;--line:#e5e9f0;--brand:#4189C9;--brand-ink:#2B5F91;--bg:#f7f9fc;}
   *{box-sizing:border-box;}
   body{font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:var(--ink);
        background:var(--bg);margin:0;padding:20px 14px 60px;overflow-wrap:anywhere;}
@@ -503,7 +503,7 @@ function errorPage(msg: string): string {
   return `<!doctype html><html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1"><title>Concurso no disponible</title></head>
 <body style="font-family:-apple-system,sans-serif;max-width:640px;margin:48px auto;padding:0 16px;color:#1a2330;">
-<p><a href="/?country=CR" style="color:#0a66c2;">← Volver al listado</a></p>
+<p><a href="/?country=CR" style="color:#4189C9;">← Volver al listado</a></p>
 <h1 style="font-size:19px;">Concurso no disponible</h1>
 <p style="color:#64748b;">${msg}</p>
 </body></html>`;

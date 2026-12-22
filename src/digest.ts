@@ -174,7 +174,7 @@ const STYLE = `
 <style>
   :root {
     --ink:#1a2330; --muted:#5b6b84; --line:#e5e9f0; --bg:#f7f9fc;
-    --brand:#0a66c2; --brand-ink:#083d73; --new:#fff8e1; --new-line:#f3d98b;
+    --brand:#4189C9; --brand-ink:#2B5F91; --new:#fff8e1; --new-line:#f3d98b;
     --chip:#eef3fb; --chip-ink:#2a4a73; --ok:#0f7b4f;
   }
   /* Franja de familia: la misma barra de 4 px que llevan arriba las demás apps de
