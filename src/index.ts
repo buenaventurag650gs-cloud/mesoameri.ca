@@ -429,6 +429,8 @@ async function sendDailyDigest(env: Env, force = false): Promise<Record<string, 
 //  PanamaCompra V3 → todos los días (1 sola llamada — API con filtros reales)
 //  Guatecompras    → todos los días (0 subrequests — lee un JSON ya filtrado
 //                     por GitHub Actions; ver src/fetchers/guatecompras.ts)
+//  HonduCompras    → todos los días (0 subrequests — mismo patrón que
+//                     Guatecompras; ver src/fetchers/honducompras.ts)
 //  BID             → lun, jue       (9 subrequests)
 //  UNDP            → mar, vie       (9 subrequests)
 //  Banco Mundial   → mié, sáb       (9 subrequests)
@@ -447,6 +449,7 @@ function activeFetchers(allSources = false): typeof FETCHERS {
     if (name === "sicop_cr")     return true;               // siempre
     if (name === "panama_dgcp")  return true;               // siempre (1 request)
     if (name === "guatecompras") return true;               // siempre (0 requests)
+    if (name === "honducompras") return true;               // siempre (0 requests)
     if (name === "bid")          return [1, 4].includes(dow); // lun, jue
     if (name === "undp")         return [2, 5].includes(dow); // mar, vie
     if (name === "world_bank")   return [3, 6].includes(dow); // mié, sáb

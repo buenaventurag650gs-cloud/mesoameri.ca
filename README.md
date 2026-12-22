@@ -107,7 +107,6 @@ ver qué fetcher falló y con qué mensaje.
    adquisiciones, no licitaciones vigentes — descartado por ahora
 2. **CompraNet** (México) — regional sur
 3. **COMPRASAL** (El Salvador) — requiere sesión
-4. **HonduCompras** (Honduras) — poco documentado
 
 Ya agregados: SICOP CR (`sicop_cr.ts`), **PanamaCompra V3** (`panama_dgcp.ts`
 — API REST real en `apisv3.panamacompra.gob.pa/busqueda/proceso-lista-publico`,
@@ -119,7 +118,15 @@ que el filtrado pesado se hace aparte en GitHub Actions — ver
 `scripts/actualizar_guatecompras.py` y
 `.github/workflows/actualizar_guatecompras.yml` — y el Worker solo lee el
 resultado ya filtrado en `data/guatecompras_vigentes.json`, igual que hace
-OBSERVA con sus indicadores), BID, PNUD y Banco Mundial.
+OBSERVA con sus indicadores), **HonduCompras** (`honducompras.ts` — OCDS de
+ONCAE, mismo patrón que Guatecompras: ZIP anual con todo el país, filtrado
+aparte en GitHub Actions — ver `scripts/actualizar_honducompras.py` y
+`.github/workflows/actualizar_honducompras.yml`, resultado en
+`data/honducompras_vigentes.json`. Fuente directa:
+`181.210.15.175/datosabiertos/HC1/` — una IP del gobierno hondureño, sin
+CDN, intermitente: si un día está caída, el robot simplemente no actualiza
+el archivo ese día y reintenta al día siguiente, sin romper lo que ya
+había), BID, PNUD y Banco Mundial.
 
 Agregar un fetcher nuevo = un archivo en `src/fetchers/` que exporta
 `async function fetchX(env: FetcherEnv): Promise<Licitacion[]>` y
