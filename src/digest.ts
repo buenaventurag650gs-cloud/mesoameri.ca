@@ -177,6 +177,11 @@ const STYLE = `
     --brand:#0a66c2; --brand-ink:#083d73; --new:#fff8e1; --new-line:#f3d98b;
     --chip:#eef3fb; --chip-ink:#2a4a73; --ok:#0f7b4f;
   }
+  /* Franja de familia: la misma barra de 4 px que llevan arriba las demás apps de
+     PlanoExacto (60 % tinta, 40 % acento). */
+  /* Los márgenes negativos cancelan el padding lateral del body, para que la franja
+     llegue de borde a borde como en las demás apps. */
+  .franja { height: 4px; margin: 0 -16px; background: linear-gradient(90deg, var(--ink) 0 60%, var(--brand) 60%); }
   .ico { width: 1em; height: 1em; flex: 0 0 auto; vertical-align: -0.12em; }
   .flag { width: 20px; height: 15px; border-radius: 2px; vertical-align: -2px; margin-right: 8px;
           box-shadow: 0 0 0 1px rgba(16,24,40,.08); object-fit: cover; }
@@ -315,6 +320,7 @@ const STYLE = `
                padding:28px; text-align:center; color:var(--muted); margin-top:12px; }
   @media (max-width: 560px) {
     body { padding: 0 10px 40px; font-size: 14.5px; }
+    .franja { margin: 0 -10px; }
     .brand h1 { font-size: 20px; }
     .grid { grid-template-columns: 1fr; gap: 12px; }
     .card { padding: 14px 13px 12px; }
@@ -737,7 +743,7 @@ export function renderDigest(lics: Licitacion[], opts: DigestOptions = {}): stri
 <meta name="description" content="${esc(metaDesc)}">
 <link rel="icon" type="image/svg+xml" href="https://planoexactocr.com/assets/img/favicon-amigo.svg">
 <title>${esc(title)}</title>${STYLE}</head>
-<body><div class="wrap">
+<body><div class="franja"></div><div class="wrap">
 <header class="top">
   <div class="brand">
     <h1>mesoameri.ca</h1>
