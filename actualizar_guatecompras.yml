@@ -1,0 +1,35 @@
+name: Actualizar Guatecompras
+
+on:
+  schedule:
+    - cron: '0 12 * * *'   # todos los días, 6:00 a. m. hora de Costa Rica
+                           # (una hora antes del digest diario de las 7:00 a. m.)
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency: actualizar_guatecompras
+
+jobs:
+  actualizar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Bajar y filtrar lo vigente de Guatecompras
+        run: python3 scripts/actualizar_guatecompras.py
+
+      - name: Guardar cambios (el Worker se redespliega solo al hacer push)
+        run: |
+          git config user.name "mesoamerica (actualización)"
+          git config user.email "actions@users.noreply.github.com"
+          git add data/guatecompras_vigentes.json
+          if git diff --cached --quiet; then echo "Sin cambios"; exit 0; fi
+          git commit -m "Guatecompras: actualización $(date -u +%F)"
+          git push
