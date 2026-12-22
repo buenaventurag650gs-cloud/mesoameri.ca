@@ -735,6 +735,7 @@ export function renderDigest(lics: Licitacion[], opts: DigestOptions = {}): stri
   return `<!doctype html><html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="${esc(metaDesc)}">
+<link rel="icon" type="image/svg+xml" href="https://planoexactocr.com/assets/img/favicon-amigo.svg">
 <title>${esc(title)}</title>${STYLE}</head>
 <body><div class="wrap">
 <header class="top">
