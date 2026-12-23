@@ -57,6 +57,7 @@ export default {
       marca: "mesoamérica",
       etiqueta: "mesoamérica",
       acento: "cielo",
+      icono: "correo-icono-mesoamerica.png",
       sub: "Licitaciones públicas vigentes en Centroamérica, Panamá y República Dominicana.",
     };
     const respAcceso = await manejarAcceso(request, env, CFG_ACCESO);
