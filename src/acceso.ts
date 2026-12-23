@@ -16,6 +16,8 @@ export interface AccesoEnv {
   CORREO_DE?: string;
   DOMINIO?: string;
   AVISOS_A?: string;
+  GOOGLE_CLIENT_ID?: string;
+  GOOGLE_CLIENT_SECRET?: string;
 }
 
 export interface AccesoCfg {
@@ -295,12 +297,65 @@ export async function pedirEnlace(
   return { ok: true };
 }
 
+// ---------- ingreso con Google (para un correo que YA tiene acceso aprobado) ----------
+//
+// No crea cuentas nuevas ni aprueba nada: solo reemplaza "demostrar que ese correo es
+// tuyo" (que hoy se hace con el enlace por correo) por el inicio de sesión de Google,
+// para entrar rápido desde un dispositivo nuevo. El candado de activación manual sigue
+// intacto — si el correo que devuelve Google no está en la tabla de cuentas, o no está
+// activo, no entra. GOOGLE_CLIENT_ID/GOOGLE_CLIENT_SECRET son el mismo par en las seis
+// apps (un solo proyecto de Google Cloud, con las seis direcciones de /auth/google/callback
+// autorizadas); se guardan como secretos de Wrangler en cada Worker.
+
+function googleUrlInicio(env: AccesoEnv, origin: string, estado: string): string {
+  const q = new URLSearchParams({
+    client_id: env.GOOGLE_CLIENT_ID || "",
+    redirect_uri: origin + "/auth/google/callback",
+    response_type: "code",
+    scope: "openid email",
+    state: estado,
+    prompt: "select_account",
+  });
+  return "https://accounts.google.com/o/oauth2/v2/auth?" + q.toString();
+}
+
+type ResultadoGoogle = { correo: string } | { error: string };
+
+// Cambia el "code" que manda Google por el correo ya verificado por Google. Usa el
+// endpoint tokeninfo de Google para no tener que verificar la firma del id_token acá.
+async function googleCorreoDesdeCode(env: AccesoEnv, origin: string, code: string | null): Promise<ResultadoGoogle> {
+  const r = await fetch("https://oauth2.googleapis.com/token", {
+    method: "POST",
+    headers: { "content-type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams({
+      code: code || "",
+      client_id: env.GOOGLE_CLIENT_ID || "",
+      client_secret: env.GOOGLE_CLIENT_SECRET || "",
+      redirect_uri: origin + "/auth/google/callback",
+      grant_type: "authorization_code",
+    }),
+  }).catch(() => null);
+  if (!r || !r.ok) return { error: "Google no respondió. Probá de nuevo." };
+  const tok = (await r.json().catch(() => null)) as { id_token?: string } | null;
+  if (!tok || !tok.id_token) return { error: "Google no devolvió lo esperado. Probá de nuevo." };
+
+  const v = await fetch("https://oauth2.googleapis.com/tokeninfo?id_token=" + encodeURIComponent(tok.id_token)).catch(() => null);
+  if (!v || !v.ok) return { error: "No pudimos confirmar la cuenta de Google." };
+  const info = (await v.json().catch(() => null)) as { aud?: string; email?: string; email_verified?: string | boolean } | null;
+  if (!info || info.aud !== env.GOOGLE_CLIENT_ID) return { error: "Esa cuenta de Google no corresponde a esta app." };
+  if (info.email_verified !== "true" && info.email_verified !== true) return { error: "Google no verificó ese correo." };
+  const correo = String(info.email || "").trim().toLowerCase();
+  if (!CORREO_OK.test(correo)) return { error: "Google no devolvió un correo válido." };
+  return { correo };
+}
+
 // ---------- pantallas y rutas ----------
 
 interface EstadoPagina {
   enviado?: string;
   pendiente?: string;
   error?: string;
+  google?: boolean;
 }
 
 function paginaAcceso(cfg: AccesoCfg, estado: EstadoPagina): string {
@@ -315,12 +370,17 @@ function paginaAcceso(cfg: AccesoCfg, estado: EstadoPagina): string {
       : `<h1>Entrar a ${esc(marca)}</h1>
          <p class="sub">${esc(sub)}</p>
          ${estado.error ? `<div class="err">${esc(estado.error)}</div>` : ""}
+         ${estado.google ? `<a class="btn-google" href="/auth/google">
+           <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.3 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.1 8 3l5.7-5.7C34.6 6.1 29.6 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.2-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.1 8 3l5.7-5.7C34.6 6.1 29.6 4 24 4c-7.5 0-13.9 4.3-17.1 10.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.3 0-9.7-3.3-11.3-8l-6.5 5C9.9 39.6 16.4 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.1-4.1 5.6l6.2 5.2C40.9 36.3 44 30.6 44 24c0-1.2-.1-2.4-.4-3.5z"/></svg>
+           Entrar con Google
+         </a>
+         <div class="o-div"><span>o con tu correo</span></div>` : ""}
          <form method="POST" action="/api/cuenta/enlace">
            <div class="campo"><label for="correo">Tu correo</label><input id="correo" type="email" name="correo" required autofocus autocomplete="email"></div>
            <div class="campo"><label for="nombre">Tu nombre <span class="opc">(opcional)</span></label><input id="nombre" type="text" name="nombre" autocomplete="name"></div>
            <button class="btn" type="submit">Enviarme el enlace</button>
          </form>
-         <p class="alt">No hay contraseñas: te llega un enlace al correo. Si es tu primera vez, queda registrada tu solicitud y te damos acceso a mano.</p>`;
+         <p class="alt">No hay contraseñas: con Google o con el enlace por correo. Si es tu primera vez, queda registrada tu solicitud y te damos acceso a mano.</p>`;
   return `<!doctype html>
 <html lang="es" data-app="${esc(acento)}">
 <head>
@@ -340,6 +400,10 @@ function paginaAcceso(cfg: AccesoCfg, estado: EstadoPagina): string {
   .campo .opc{font-weight:400;color:var(--muted)}
   .campo input{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);font-size:15px;background:var(--panel);color:inherit}
   .btn{width:100%;padding:11px;border-radius:10px;border:none;background:var(--accent);color:var(--accent-ink);font-weight:700;font-size:15px;cursor:pointer}
+  .btn-google{width:100%;box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:10px;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:inherit;font-weight:600;font-size:14.5px;text-decoration:none}
+  .btn-google:hover{border-color:var(--muted)}
+  .o-div{display:flex;align-items:center;gap:10px;margin:16px 0;color:var(--muted);font-size:12.5px}
+  .o-div::before,.o-div::after{content:"";flex:1;height:1px;background:var(--line)}
   .aviso{background:color-mix(in oklab, var(--accent) 10%, var(--panel));border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:14px;line-height:1.5;margin-bottom:16px}
   .err{background:#fde8e8;color:#8a1f1f;border-radius:10px;padding:10px 12px;font-size:13.5px;margin-bottom:16px}
   .alt{margin-top:16px;font-size:13px;color:var(--muted);line-height:1.5}
@@ -374,9 +438,45 @@ async function leerForm(request: Request): Promise<Record<string, string>> {
 export async function manejarAcceso(request: Request, env: AccesoEnv, cfg: AccesoCfg): Promise<Response | null> {
   const u = new URL(request.url);
   const p = u.pathname;
+  const googleOn = !!(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET);
 
-  if (p === "/entrar" || p === "/registro") return htmlResp(paginaAcceso(cfg, {}));
+  if (p === "/entrar" || p === "/registro") return htmlResp(paginaAcceso(cfg, { google: googleOn }));
   if (p === "/salir") return new Response(null, { status: 303, headers: { Location: "/entrar", "Set-Cookie": borrarSesion(cfg.cookie) } });
+
+  if (p === "/auth/google") {
+    if (!googleOn) return htmlResp(paginaAcceso(cfg, { error: "El ingreso con Google todavía no está activado para esta app." }), 503);
+    const estado = azar(16);
+    const h = new Headers({ Location: googleUrlInicio(env, u.origin, estado) });
+    h.append("Set-Cookie", galleta("g_estado_" + cfg.app, estado, 600));
+    return new Response(null, { status: 303, headers: h });
+  }
+
+  if (p === "/auth/google/callback") {
+    const borrarEstado = galleta("g_estado_" + cfg.app, "", 0);
+    if (u.searchParams.get("error")) {
+      return htmlResp(paginaAcceso(cfg, { error: "Cancelaste el ingreso con Google.", google: googleOn }), 400);
+    }
+    const estCookie = leerCookie(request, "g_estado_" + cfg.app);
+    const estQuery = u.searchParams.get("state");
+    if (!googleOn || !estCookie || !estQuery || estCookie !== estQuery) {
+      return htmlResp(paginaAcceso(cfg, { error: "La sesión de Google venció. Probá de nuevo.", google: googleOn }), 400);
+    }
+    const g = await googleCorreoDesdeCode(env, u.origin, u.searchParams.get("code"));
+    if ("error" in g) return htmlResp(paginaAcceso(cfg, { error: g.error, google: googleOn }), 400);
+
+    const us = await env.DB_CUENTAS.prepare(`SELECT * FROM ${TABLA} WHERE correo = ?`).bind(g.correo).first<UsuarioRow>();
+    if (!us || !us.activo) {
+      return htmlResp(paginaAcceso(cfg, {
+        error: `${g.correo} todavía no tiene acceso aprobado a ${cfg.etiqueta}. Pedí acceso con ese correo más abajo.`,
+        google: googleOn,
+      }), 403);
+    }
+    await env.DB_CUENTAS.prepare(`UPDATE ${TABLA} SET ultimo = ?, probado = 1 WHERE id = ?`).bind(new Date().toISOString(), us.id).run();
+    const h = new Headers({ Location: "/" });
+    h.append("Set-Cookie", await crearSesion(env, cfg.app, cfg.cookie, us));
+    h.append("Set-Cookie", borrarEstado);
+    return new Response(null, { status: 303, headers: h });
+  }
 
   if (p === "/api/cuenta/enlace" && request.method === "POST") {
     const b = await leerForm(request);
