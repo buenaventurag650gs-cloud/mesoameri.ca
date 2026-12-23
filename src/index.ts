@@ -14,7 +14,8 @@ import { classify } from "./classifier";
 import { CAT_LABEL, groupCat, renderDigest } from "./digest";
 import { renderDigestEmail, sendBatch, sendEmail } from "./email";
 import { FETCHERS } from "./fetchers";
-import { enrichSicopCr } from "./fetchers/sicop_cr";
+import { sleep } from "./fetchers/base";
+import { checkSicopCrAward, enrichSicopCr } from "./fetchers/sicop_cr";
 import { COUNTRIES, dedupeKey, type Licitacion } from "./schema";
 import { Storage } from "./storage";
 import {
@@ -91,6 +92,28 @@ export default {
       });
     }
 
+    // --- Fase 1: adjudicaciones ya resueltas con ganador (herramienta propia) ---
+    if (url.pathname === "/api/adjudicaciones.json") {
+      const country = url.searchParams.get("country") ?? undefined;
+      const lics = await storage.adjudicados(country);
+      return jsonResponse(lics);
+    }
+
+    if (url.pathname === "/api/adjudicaciones.csv") {
+      const country = url.searchParams.get("country") ?? undefined;
+      const lics = await storage.adjudicados(country);
+      const csv = toAdjudicacionesCsv(lics);
+      const fname = `mesoamerica-adjudicaciones-${country ? country + "-" : ""}${new Date()
+        .toISOString()
+        .slice(0, 10)}.csv`;
+      return new Response("﻿" + csv, {
+        headers: {
+          "Content-Type": "text/csv; charset=utf-8",
+          "Content-Disposition": `attachment; filename="${fname}"`,
+        },
+      });
+    }
+
     if (url.pathname === "/api/runs.json") {
       const { results } = await env.DB
         .prepare("SELECT * FROM runs ORDER BY started_at DESC LIMIT 50")
@@ -130,6 +153,16 @@ export default {
       }
       const limit = Number(url.searchParams.get("limit") ?? "40") || 40;
       const result = await enrichBacklog(env, limit);
+      return jsonResponse(result);
+    }
+
+    // --- Admin: chequear adjudicaciones pendientes (prueba manual) ---
+    if (url.pathname === "/admin/awards" && request.method === "POST") {
+      if (!env.ADMIN_TOKEN || request.headers.get("x-admin-token") !== env.ADMIN_TOKEN) {
+        return new Response("Forbidden", { status: 403 });
+      }
+      const limit = Number(url.searchParams.get("limit") ?? "15") || 15;
+      const result = await checkAwardsBacklog(env, limit);
       return jsonResponse(result);
     }
 
@@ -312,6 +345,9 @@ export default {
         enrichBacklog(env)
           .then((r) => console.log("enrich backlog:", r))
           .catch((e) => console.error("enrich error:", (e as Error).message))
+          .then(() => checkAwardsBacklog(env))
+          .then((r) => console.log("awards backlog:", r))
+          .catch((e) => console.error("awards error:", (e as Error).message))
       );
     }
   },
@@ -354,6 +390,79 @@ async function enrichBacklog(env: Env, limit = 40): Promise<Record<string, unkno
 
   const restantes = await storage.pendingEnrichment("sicop_cr", 1);
   return { pendientes: pending.length, ...stats, guardados, quedanPendientes: restantes.length > 0 };
+}
+
+// ----- Fase 1: adjudicaciones de SICOP CR (cron cada 2h y /admin/awards) -----
+// Corre aparte de enrichBacklog: un concurso cerrado no deja de "pendiente"
+// nunca por sí solo (las búsquedas de SICOP solo traen abiertos), así que
+// esto se reintenta en cada corrida hasta que se resuelve o hasta un tope
+// razonable de reintentos (ver MAX_AWARD_ATTEMPTS). Límite bajo (15) para
+// dejar margen de subrequests a enrichBacklog en la misma invocación.
+const MAX_AWARD_ATTEMPTS = 60; // ~5 días si corre cada 2h, antes de dejarlo
+
+function numOrNull(v: unknown): number | null {
+  if (v == null || v === "") return null;
+  const n = typeof v === "number" ? v : Number(v);
+  return Number.isFinite(n) ? n : null;
+}
+
+async function checkAwardsBacklog(env: Env, limit = 15): Promise<Record<string, unknown>> {
+  const storage = new Storage(env.DB);
+  const pending = await storage.pendingAward("sicop_cr", limit);
+  if (pending.length === 0) return { pendientes: 0, resueltos: 0, conGanador: 0 };
+
+  let resueltos = 0;
+  let conGanador = 0;
+  let fallidos = 0;
+  let lastError: string | null = null;
+
+  for (const lic of pending) {
+    const cartelNo = lic.source_id;
+    const rawRec = (lic.raw ?? {}) as Record<string, unknown>;
+    const cartelSeq = typeof rawRec.cartelSeq === "string" ? rawRec.cartelSeq : "00";
+    if (!cartelNo || !/^\d+$/.test(cartelNo)) continue;
+
+    const intentos = (numOrNull(rawRec._awardAttempts) ?? 0) + 1;
+
+    try {
+      const award = await checkSicopCrAward(cartelNo, cartelSeq);
+      if (award) {
+        resueltos++;
+        if (award.adjudicatario) conGanador++;
+        const nuevoRaw = { ...rawRec, _adjudicacion: award };
+        const nuevoStatus = award.adjudicatario ? "adjudicada" : "desierta";
+        await storage.updateAward(dedupeKey(lic), nuevoRaw, nuevoStatus);
+      } else if (intentos >= MAX_AWARD_ATTEMPTS) {
+        // Se dejó de reintentar: lo marcamos igual para que no quede
+        // consultándose para siempre un concurso que SICOP nunca resuelve
+        // públicamente (pasa con algunos procesos cancelados sin más trámite).
+        const nuevoRaw = {
+          ...rawRec,
+          _adjudicacion: {
+            checkedAt: new Date().toISOString(),
+            resuelto: false,
+            adjudicatario: null,
+            contratoNumero: null,
+            contratoMonto: null,
+            contratoFecha: null,
+            contratoVigencia: null,
+            contratoEstado: null,
+            nota: `Sin resolución pública tras ${intentos} intentos`,
+          },
+        };
+        await storage.updateAward(dedupeKey(lic), nuevoRaw, null);
+      } else {
+        await storage.updateAward(dedupeKey(lic), { ...rawRec, _awardAttempts: intentos }, null);
+      }
+    } catch (e) {
+      fallidos++;
+      lastError = (e as Error).message;
+      console.warn(`award check ${cartelNo}: ${lastError}`);
+    }
+    await sleep(250);
+  }
+
+  return { pendientes: pending.length, resueltos, conGanador, fallidos, lastError };
 }
 
 // ----- correo del digest (lo usan scheduled y /admin/email) -----
@@ -439,6 +548,8 @@ async function sendDailyDigest(env: Env, force = false): Promise<Record<string, 
 //                     por GitHub Actions; ver src/fetchers/guatecompras.ts)
 //  HonduCompras    → todos los días (0 subrequests — mismo patrón que
 //                     Guatecompras; ver src/fetchers/honducompras.ts)
+//  UNGM (ONU)      → todos los días (0 subrequests — mismo patrón; trae más
+//                     de 30 organismos de la ONU, ver src/fetchers/ungm.ts)
 //  BID             → lun, jue       (9 subrequests)
 //  UNDP            → mar, vie       (9 subrequests)
 //  Banco Mundial   → mié, sáb       (9 subrequests)
@@ -467,6 +578,7 @@ function activeFetchers(allSources = false, soloFuentes?: string[]): typeof FETC
     if (name === "panama_dgcp")  return true;               // siempre (1 request)
     if (name === "guatecompras") return true;               // siempre (0 requests)
     if (name === "honducompras") return true;               // siempre (0 requests)
+    if (name === "ungm")         return true;               // siempre (0 requests)
     if (name === "dominicana_dgcp") return false;           // corre en su propio cron (12:30)
     if (name === "bid")          return [1, 4].includes(dow); // lun, jue
     if (name === "undp")         return [2, 5].includes(dow); // mar, vie
@@ -578,6 +690,40 @@ function toCsv(lics: Licitacion[]): string {
       (e && typeof e.tipoProceso === "string") ? e.tipoProceso : "",
       (e && typeof e.clasificacion === "string") ? e.clasificacion : "",
       (l.publish_date ?? "").slice(0, 10),
+      (l.close_date ?? "").slice(0, 16).replace("T", " "),
+      procNo,
+      l.source_url,
+    ].map(q).join(",");
+  });
+  return [headers.map(q).join(","), ...rows].join("\r\n");
+}
+
+// CSV de adjudicaciones (Fase 1): quién ganó, por cuánto, y el contrato.
+function toAdjudicacionesCsv(lics: Licitacion[]): string {
+  const headers = [
+    "País", "Fuente", "Institución", "Título", "Adjudicatario",
+    "Monto del contrato", "Nº de contrato", "Fecha de contrato",
+    "Vigencia", "Estado del contrato", "Cierre de ofertas", "Nº procedimiento", "URL",
+  ];
+  const q = (v: unknown): string => {
+    const s = v == null ? "" : String(v);
+    return '"' + s.replace(/"/g, '""').replace(/\r?\n/g, " ") + '"';
+  };
+  const rows = lics.map((l) => {
+    const raw = l.raw as Record<string, unknown> | null;
+    const a = (raw && (raw as { _adjudicacion?: Record<string, unknown> })._adjudicacion) ?? null;
+    const procNo = raw && typeof raw.instCartelNo === "string" ? raw.instCartelNo : "";
+    return [
+      l.country,
+      l.source,
+      l.entity,
+      l.title,
+      (a && typeof a.adjudicatario === "string") ? a.adjudicatario : "",
+      (a && typeof a.contratoMonto === "string") ? a.contratoMonto : "",
+      (a && typeof a.contratoNumero === "string") ? a.contratoNumero : "",
+      (a && typeof a.contratoFecha === "string") ? a.contratoFecha : "",
+      (a && typeof a.contratoVigencia === "string") ? a.contratoVigencia : "",
+      (a && typeof a.contratoEstado === "string") ? a.contratoEstado : "",
       (l.close_date ?? "").slice(0, 16).replace("T", " "),
       procNo,
       l.source_url,

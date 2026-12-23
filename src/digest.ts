@@ -149,6 +149,11 @@ function getSourceLabel(l: Licitacion): string {
   if (l.source === "guatecompras") return "Guatecompras";
   if (l.source === "honducompras") return "HonduCompras";
   if (l.source === "dominicana_dgcp") return "ComprasRD";
+  // UNGM trae muchos organismos: la etiqueta muestra cuál es, no "UNGM".
+  if (l.source === "ungm") {
+    const org = String((l.raw as { agency?: string } | undefined)?.agency ?? "").trim();
+    return org ? `ONU · ${org}` : "ONU";
+  }
   if (l.source === "bid") return "BID";
   if (l.source === "world_bank") return "Banco Mundial";
   if (l.source === "undp") {
@@ -166,6 +171,7 @@ function getSourceClass(l: Licitacion): string {
   if (l.source === "guatecompras") return "src-gt";
   if (l.source === "honducompras") return "src-hn";
   if (l.source === "dominicana_dgcp") return "src-do";
+  if (l.source === "ungm") return "src-un";
   if (l.source === "bid") return "src-bid";
   if (l.source === "world_bank") return "src-wb";
   if (l.source === "undp") return "src-un";

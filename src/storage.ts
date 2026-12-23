@@ -162,6 +162,66 @@ export class Storage {
     return out;
   }
 
+  // Concursos ya cerrados (close_date pasado) de una fuente que todavía no
+  // tienen chequeo de adjudicación guardado (raw._adjudicacion). A diferencia
+  // de pendingEnrichment, NO filtra por status — las búsquedas de SICOP solo
+  // devuelven concursos abiertos, así que un registro guardado como "vigente"
+  // se queda con ese status para siempre aunque ya haya cerrado en la
+  // realidad; lo único confiable para decidir "ya cerró" es close_date.
+  async pendingAward(source: string, limit: number): Promise<Licitacion[]> {
+    const { results } = await this.db
+      .prepare(
+        `SELECT * FROM licitaciones
+          WHERE source = ? AND close_date IS NOT NULL AND close_date < ?
+            AND (raw IS NULL OR raw NOT LIKE '%"_adjudicacion"%')
+          ORDER BY close_date DESC
+          LIMIT ?`
+      )
+      .bind(source, new Date().toISOString(), limit)
+      .all<D1Row>();
+    return results.map(rowToLicitacion);
+  }
+
+  // Guarda el resultado del chequeo de adjudicación dentro de raw._adjudicacion.
+  // Si hay ganador, también pasa el status a "adjudicada" para que salga de
+  // "vigentes" (si no hay ganador, dejamos el status como estaba: desierto/
+  // cerrado no cambia nada más del registro).
+  async updateAward(key: string, raw: unknown, nuevoStatus: string | null): Promise<void> {
+    if (nuevoStatus) {
+      await this.db
+        .prepare(
+          `UPDATE licitaciones SET raw = ?, status = ?, last_seen_at = ? WHERE dedupe_key = ?`
+        )
+        .bind(JSON.stringify(raw), nuevoStatus, new Date().toISOString(), key)
+        .run();
+    } else {
+      await this.db
+        .prepare(`UPDATE licitaciones SET raw = ?, last_seen_at = ? WHERE dedupe_key = ?`)
+        .bind(JSON.stringify(raw), new Date().toISOString(), key)
+        .run();
+    }
+  }
+
+  // Concursos con adjudicación ya resuelta y con ganador (raw._adjudicacion
+  // presente y con adjudicatario). Para la herramienta propia de "quién ganó".
+  async adjudicados(country?: string): Promise<Licitacion[]> {
+    const stmt = country
+      ? this.db
+          .prepare(
+            `SELECT * FROM licitaciones
+              WHERE country = ? AND raw LIKE '%"_adjudicacion"%' AND raw LIKE '%"adjudicatario":"%'
+              ORDER BY close_date DESC`
+          )
+          .bind(country)
+      : this.db.prepare(
+          `SELECT * FROM licitaciones
+            WHERE raw LIKE '%"_adjudicacion"%' AND raw LIKE '%"adjudicatario":"%'
+            ORDER BY close_date DESC`
+        );
+    const { results } = await stmt.all<D1Row>();
+    return results.map(rowToLicitacion);
+  }
+
   async seenSince(isoTs: string): Promise<Set<string>> {
     const { results } = await this.db
       .prepare("SELECT dedupe_key FROM licitaciones WHERE first_seen_at >= ?")

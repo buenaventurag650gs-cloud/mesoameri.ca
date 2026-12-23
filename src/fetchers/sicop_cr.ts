@@ -23,6 +23,14 @@ const API_URL =
 const DETAIL_URL =
   "https://prod-api.sicop.go.cr/bid/api/v1/public/epCartel/findPublishedById";
 
+// Expediente completo (módulo viejo, JSP, servido sin sesión ni cookies —
+// comprobado en vivo el 23/12/2026). Esta página trae, cuando el concurso ya
+// se resolvió, el nombre de la empresa adjudicataria y los datos del contrato
+// (monto, fecha, vigencia, estado). Es HTML, no JSON: se parsea con regex más
+// abajo en checkSicopCrAward().
+const EXPEDIENTE_URL =
+  "https://www.sicop.go.cr/moduloPcont/pcont/ctract/es/CE_CEJ_ESQ002.jsp";
+
 const MAX_ENRICH = 20; // enriquecimientos NUEVOS por corrida (cabe en plan free)
 const ENRICH_DELAY_MS = 250;
 
@@ -232,6 +240,155 @@ export async function enrichSicopCr(
     await sleep(ENRICH_DELAY_MS);
   }
   return stats;
+}
+
+// ---- Fase 1: seguimiento de adjudicación (quién ganó y por cuánto) -------
+//
+// Guardamos esto en `raw._adjudicacion`, igual de simple que `_enriched`.
+// `resuelto: true` significa "ya no hace falta volver a preguntar" — con o
+// sin ganador (un concurso puede resolverse como desierto/infructuoso).
+
+export interface SicopAdjudicacion {
+  checkedAt: string; // ISO — cuándo se hizo esta consulta
+  resuelto: boolean;
+  adjudicatario: string | null;
+  contratoNumero: string | null;
+  contratoMonto: string | null; // texto tal cual trae SICOP, ej "CRC 17.000.000"
+  contratoFecha: string | null; // dd/mm/yyyy, tal cual
+  contratoVigencia: string | null; // ej "12Meses"
+  contratoEstado: string | null; // ej "Contrato notificado"
+  nota: string | null; // motivo cuando no hay ganador (desierto/infructuoso/etc.)
+}
+
+// Un solo chequeo: primero reconsulta el mismo detalle que ya usa
+// enrichSicopCr (1 llamada) para ver si el concurso ya se resolvió. Si se
+// resolvió CON ganador, pide además el Expediente (otra llamada, HTML
+// público sin sesión) para sacar el nombre y los datos del contrato.
+// Devuelve null si todavía no hay nada que guardar (sigue abierto).
+export async function checkSicopCrAward(
+  cartelNo: string,
+  cartelSeq: string
+): Promise<SicopAdjudicacion | null> {
+  const h = await postJson<Record<string, unknown>>(DETAIL_URL, { cartelNo, cartelSeq });
+
+  const adjudicacionDocNo = strOrEmpty(h.adjudicacionDocNo);
+  const histCount = numOrNull(h.adjudicatarioHistCountValid) ?? 0;
+  const progressStat = Array.isArray(h.progressStat)
+    ? (h.progressStat as Record<string, unknown>[])
+    : [];
+  const adjStatText = progressStat[0] ? strOrEmpty(progressStat[0].adjStatText) : "";
+  const sinGanadorTexto = /infructuos|desiert|cancel|anulad/i.test(adjStatText);
+
+  const resuelto = !!adjudicacionDocNo || sinGanadorTexto;
+  if (!resuelto) return null; // todavía en trámite: reintentar en una corrida futura
+
+  const checkedAt = new Date().toISOString();
+
+  if (histCount === 0 || sinGanadorTexto) {
+    return {
+      checkedAt,
+      resuelto: true,
+      adjudicatario: null,
+      contratoNumero: null,
+      contratoMonto: null,
+      contratoFecha: null,
+      contratoVigencia: null,
+      contratoEstado: null,
+      nota: adjStatText || "Resuelto sin adjudicatario",
+    };
+  }
+
+  // Hay ganador: el Expediente trae nombre + datos del contrato.
+  const url = `${EXPEDIENTE_URL}?cartelNo=${encodeURIComponent(cartelNo)}&cartelSeq=${encodeURIComponent(cartelSeq)}`;
+  const ac = new AbortController();
+  const timer = setTimeout(() => ac.abort(), REQ_TIMEOUT_MS);
+  let html: string;
+  try {
+    const resp = await fetch(url, {
+      signal: ac.signal,
+      headers: {
+        "User-Agent":
+          "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+      },
+    });
+    if (!resp.ok) throw new Error(`Expediente HTTP ${resp.status}`);
+    html = await resp.text();
+  } finally {
+    clearTimeout(timer);
+  }
+
+  const parsed = parseExpedienteContrato(html);
+  return {
+    checkedAt,
+    resuelto: true,
+    adjudicatario: parsed.adjudicatario,
+    contratoNumero: parsed.contratoNumero,
+    contratoMonto: parsed.contratoMonto,
+    contratoFecha: parsed.contratoFecha,
+    contratoVigencia: parsed.contratoVigencia,
+    contratoEstado: parsed.contratoEstado,
+    nota: parsed.adjudicatario ? null : "Adjudicado, pero no se pudo leer el detalle del contrato",
+  };
+}
+
+// Parsea la sección "[5. Información de contrato]" del HTML del Expediente.
+// Es HTML generado por JSP, bastante regular entre concursos — ver ejemplos
+// reales guardados en el chat del 23/12/2026 (Naranjo y Pérez Zeledón).
+function parseExpedienteContrato(html: string): {
+  adjudicatario: string | null;
+  contratoNumero: string | null;
+  contratoMonto: string | null;
+  contratoFecha: string | null;
+  contratoVigencia: string | null;
+  contratoEstado: string | null;
+} {
+  const nameMatch = html.match(/\[5\.\s*Información de contrato\]\s*-\s*([^<]+)<\/h3>/);
+  const adjudicatario = nameMatch ? nameMatch[1].trim() : null;
+
+  const startMarker = "[5. 1. Contrato]";
+  const endMarker = "[5. 2.";
+  const s = html.indexOf(startMarker);
+  const section =
+    s === -1
+      ? null
+      : html.slice(s + startMarker.length, (() => {
+          const e = html.indexOf(endMarker, s);
+          return e === -1 ? s + startMarker.length + 4000 : e;
+        })());
+
+  let contratoNumero: string | null = null;
+  let contratoMonto: string | null = null;
+  let contratoFecha: string | null = null;
+  let contratoVigencia: string | null = null;
+  let contratoEstado: string | null = null;
+
+  if (section) {
+    // Celdas de la 1ª fila de datos (después de la fila de encabezados
+    // "ttitle"): número de contrato, "Contrato »" (enlace), monto, fecha,
+    // vigencia, estado, tipo de modificación.
+    const rowStart = section.indexOf('class="trow"');
+    const rowHtml = rowStart === -1 ? section : section.slice(rowStart);
+    const cells = [...rowHtml.matchAll(/<td[^>]*>([\s\S]*?)<\/td>/g)]
+      .map((m) =>
+        m[1]
+          .replace(/<[^>]+>/g, " ")
+          .replace(/&raquo;/g, "»")
+          .replace(/&nbsp;/g, " ")
+          .replace(/\s+/g, " ")
+          .trim()
+      )
+      .filter((t) => t.length > 0 && t !== "»");
+    [contratoNumero, , contratoMonto, contratoFecha, contratoVigencia, contratoEstado] = cells;
+  }
+
+  return {
+    adjudicatario,
+    contratoNumero: contratoNumero ?? null,
+    contratoMonto: contratoMonto ?? null,
+    contratoFecha: contratoFecha ?? null,
+    contratoVigencia: contratoVigencia ?? null,
+    contratoEstado: contratoEstado ?? null,
+  };
 }
 
 function cartelToLicitacion(c: SpCartel): Licitacion | null {

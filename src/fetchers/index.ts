@@ -7,6 +7,7 @@ import { fetchDominicanaDgcp } from "./dominicana_dgcp";
 import { fetchGuatecompras } from "./guatecompras";
 import { fetchHonducompras } from "./honducompras";
 import { fetchPanamaDgcp } from "./panama_dgcp";
+import { fetchUngm } from "./ungm";
 import { fetchSicopCr, type EnrichStats } from "./sicop_cr";
 import { fetchUndp } from "./undp";
 import { fetchWorldBank } from "./world_bank";
@@ -31,6 +32,7 @@ export const FETCHERS: FetcherDef[] = [
   { name: "guatecompras", fn: fetchGuatecompras },
   { name: "honducompras", fn: fetchHonducompras },
   { name: "dominicana_dgcp", fn: fetchDominicanaDgcp },
+  { name: "ungm",         fn: fetchUngm },
   { name: "bid",          fn: fetchBid },
   { name: "undp",         fn: fetchUndp },
   { name: "world_bank",   fn: fetchWorldBank },

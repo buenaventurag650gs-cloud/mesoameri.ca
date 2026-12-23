@@ -138,7 +138,63 @@ llamada trae la ventana completa, igual que Panamá y sin robot de por medio.
 Es la fuente más rica: monto estimado con divisa, fecha de cierre, apertura
 de sobres y enlace directo a la ficha. Corre en su **propio cron a las 12:30
 UTC**, no en la corrida diaria, porque esa ya usa 49 de las 50 llamadas que
-permite el plan gratuito), BID, PNUD y Banco Mundial.
+permite el plan gratuito), **UNGM** (`ungm.ts` — el portal común de compras
+de la ONU, donde publican más de 30 organismos: UNOPS, FAO, UNICEF, OIT,
+OIM, OMS/OPS, CEPAL… Medido en dic-2026: 86 avisos vigentes en la región, de
+los cuales solo 11 eran del PNUD, o sea ~75 que antes no veíamos. No tiene
+API: hay que abrir sesión, sacar un token antifalsificación y leer ~540 KB
+de HTML, así que va por robot diario — ver `scripts/actualizar_ungm.py` y
+`.github/workflows/actualizar_ungm.yml`. Es la fuente **más frágil** de
+todas: si UNGM rediseña su página de resultados, deja de encontrar los
+campos; por eso, si una corrida no extrae nada, no toca el archivo anterior.
+Su lector tiene prueba con HTML real en `scripts/tests/ungm_muestra.html`),
+BID, PNUD y Banco Mundial.
+
+**Evaluadas y descartadas:** CAF (banco de desarrollo de América Latina)
+publica solo sus compras internas — computadoras, SAP, su propio edificio en
+Panamá, el comedor de su sede — como PDFs sueltos y por correo; las
+licitaciones de los proyectos que financia las saca cada país por su sistema
+nacional, que ya cubrimos. BCIE bloquea el scraping y su portal de datos
+abiertos solo tiene el plan de adquisiciones.
+
+## Fase 1 — adjudicaciones de SICOP CR (herramienta propia)
+
+Costa Rica no tiene datos abiertos en el estándar internacional (solo el
+Poder Judicial, no SICOP), así que no hay forma de retro-llenar historia como
+con Guatemala/Honduras/RD. En cambio, se hace seguimiento hacia adelante de
+los concursos que el clasificador ya marca como relevantes: cuando cierran,
+se consulta quién ganó.
+
+Dos llamadas por concurso cerrado, las dos sin sesión ni cookies (confirmado
+en vivo el 23/12/2026), así que corre dentro del propio Worker — no hace
+falta robot de GitHub Actions:
+
+1. El mismo detalle que ya usa `enrichSicopCr` (`findPublishedById`) dice si
+   el concurso ya se resolvió (`adjudicacionDocNo` deja de venir vacío) y si
+   hubo ganador (`adjudicatarioHistCountValid`).
+2. Si hubo ganador, se pide el **Expediente** (`moduloPcont/pcont/ctract/es/
+   CE_CEJ_ESQ002.jsp?cartelNo=...&cartelSeq=...` — módulo viejo de SICOP, HTML
+   generado en el servidor) y se parsea con regex: nombre del adjudicatario,
+   número de contrato, monto, fecha, vigencia y estado.
+
+Ver `checkSicopCrAward()` en `src/fetchers/sicop_cr.ts`. Corre en el cron de
+cada 2 horas (`checkAwardsBacklog` en `src/index.ts`, límite de 15 por
+corrida para no competir con el presupuesto de `enrichBacklog`), y también a
+mano por `POST /admin/awards` (requiere `ADMIN_TOKEN`). Un concurso que
+SICOP nunca resuelve públicamente se deja de reintentar después de ~60
+intentos (unos 5 días).
+
+Resultado guardado en `raw._adjudicacion` de cada licitación, y expuesto en
+`GET /api/adjudicaciones.json` y `GET /api/adjudicaciones.csv` (mismo
+filtro `?country=` que `/api/vigentes.*`). Cuando hay ganador, el `status`
+del registro pasa a `adjudicada` (sale de `/api/vigentes.json`); si se
+resuelve como desierto/infructuoso, pasa a `desierta`.
+
+Pendiente (no construido todavía): el nombre del adjudicatario llega sin
+cédula jurídica ni persona de contacto — esos datos están en una página más
+(el "Acto Final", enlazado desde el Expediente), que también trae el detalle
+línea por línea de qué se adjudicó a qué precio. Se deja para una fase
+siguiente si hace falta ese nivel de detalle.
 
 Agregar un fetcher nuevo = un archivo en `src/fetchers/` que exporta
 `async function fetchX(env: FetcherEnv): Promise<Licitacion[]>` y
