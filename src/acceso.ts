@@ -87,30 +87,32 @@ async function hmac(clave: string, msg: string): Promise<Uint8Array> {
 
 const TABLA = "mesoamerica_usuarios";
 
-let listo: Promise<void> | null = null;
+// Se repite frío en cada cold start, pero no en cada petición. Guardamos solo si YA
+// terminó (true/false) y nunca la promesa en sí — Cloudflare ya no deja que una promesa
+// creada durante una petición se resuelva en otra ("this promise was created by a request
+// that has since ended"), así que si dos peticiones llegan casi juntas en un cold start
+// puede que las dos corran esto una vez; no pasa nada, porque cada sentencia ya se protege
+// sola (CREATE TABLE IF NOT EXISTS, con catch).
+let listo = false;
 export async function initDB(env: AccesoEnv): Promise<void> {
-  if (listo) return listo;
-  return (listo = (async () => {
-    await env.DB_CUENTAS.prepare(
-      "CREATE TABLE IF NOT EXISTS config (k TEXT PRIMARY KEY, v TEXT)",
-    ).run().catch(() => {});
-    await env.DB_CUENTAS.prepare(
-      `CREATE TABLE IF NOT EXISTS ${TABLA} (
-        id INTEGER PRIMARY KEY AUTOINCREMENT, correo TEXT UNIQUE NOT NULL, nombre TEXT,
-        hash TEXT NOT NULL DEFAULT '', sal TEXT NOT NULL DEFAULT '',
-        activo INTEGER NOT NULL DEFAULT 0, probado INTEGER NOT NULL DEFAULT 0,
-        creado TEXT, ultimo TEXT, nota TEXT)`,
-    ).run().catch(() => {});
-    await env.DB_CUENTAS.prepare(
-      "CREATE TABLE IF NOT EXISTS enlaces_apps (t TEXT PRIMARY KEY, app TEXT NOT NULL, correo TEXT NOT NULL, vence INTEGER NOT NULL)",
-    ).run().catch(() => {});
-    await env.DB_CUENTAS.prepare(
-      "CREATE TABLE IF NOT EXISTS intentos_apps (app TEXT NOT NULL, correo TEXT NOT NULL, ts INTEGER NOT NULL)",
-    ).run().catch(() => {});
-  })().catch((e) => {
-    listo = null;
-    throw e;
-  }));
+  if (listo) return;
+  await env.DB_CUENTAS.prepare(
+    "CREATE TABLE IF NOT EXISTS config (k TEXT PRIMARY KEY, v TEXT)",
+  ).run().catch(() => {});
+  await env.DB_CUENTAS.prepare(
+    `CREATE TABLE IF NOT EXISTS ${TABLA} (
+      id INTEGER PRIMARY KEY AUTOINCREMENT, correo TEXT UNIQUE NOT NULL, nombre TEXT,
+      hash TEXT NOT NULL DEFAULT '', sal TEXT NOT NULL DEFAULT '',
+      activo INTEGER NOT NULL DEFAULT 0, probado INTEGER NOT NULL DEFAULT 0,
+      creado TEXT, ultimo TEXT, nota TEXT)`,
+  ).run().catch(() => {});
+  await env.DB_CUENTAS.prepare(
+    "CREATE TABLE IF NOT EXISTS enlaces_apps (t TEXT PRIMARY KEY, app TEXT NOT NULL, correo TEXT NOT NULL, vence INTEGER NOT NULL)",
+  ).run().catch(() => {});
+  await env.DB_CUENTAS.prepare(
+    "CREATE TABLE IF NOT EXISTS intentos_apps (app TEXT NOT NULL, correo TEXT NOT NULL, ts INTEGER NOT NULL)",
+  ).run().catch(() => {});
+  listo = true;
 }
 
 async function secreto(env: AccesoEnv, app: string): Promise<string> {
