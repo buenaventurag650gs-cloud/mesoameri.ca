@@ -1,5 +1,5 @@
 {
-  "actualizado": "2026-12-26T17:18:34.920068+00:00",
+  "actualizado": "2026-12-27T17:47:15.113726+00:00",
   "licitaciones": [
     {
       "ocid": "ocds-xqjsxa-33117357",
@@ -5481,6 +5481,15 @@
       "publish_date": "2026-11-17",
       "close_date": "2026-12-28T10:30:00-06:00",
       "source_url": "https://www.guatecompras.gt/concursos/consultaDetalleCon.aspx?nog=31901875&o=1&d=1"
+    },
+    {
+      "ocid": "ocds-xqjsxa-32591306",
+      "entity": "MUNICIPALIDAD DE SANTA BARBARA, SUCHITEPÉQUEZ",
+      "title": "CONSTRUCCION SISTEMA DE AGUAS PLUVIALES ALDEA MAGALY, SANTA BARBARA, SUCHITEPEQUEZ",
+      "summary": "Licitación Pública (Art. 17 LCE) · works",
+      "publish_date": "2026-11-15",
+      "close_date": "2026-12-28T10:30:00-06:00",
+      "source_url": "https://www.guatecompras.gt/concursos/consultaDetalleCon.aspx?nog=32591306&o=1&d=1"
     },
     {
       "ocid": "ocds-xqjsxa-32420021",
@@ -11592,6 +11601,15 @@
       "publish_date": "2026-12-23",
       "close_date": "2026-12-29T12:00:00-06:00",
       "source_url": "https://www.guatecompras.gt/concursos/consultaDetalleCon.aspx?nog=33151156&o=1&d=1"
+    },
+    {
+      "ocid": "ocds-xqjsxa-33139962",
+      "entity": "INSTITUTO GUATEMALTECO DE SEGURIDAD SOCIAL -IGSS-",
+      "title": "SERVICIO DE HOSPITALIZACION PARA PACIENTES DEL CENTRO DE COSTO UIAADDM EN EL MUNICIPIO DE SAN CRISTOBAL VERAPAZ, ALTA VERAPAZ.CÓDIGO IGSS/PPR: 713280-9987 Atención médica de encamamiento de medicina interna., Cantidad: 50, para el año 2027..",
+      "summary": "Compra Directa con Oferta Electrónica (Art. 43 LCE Inciso b) · services",
+      "publish_date": "2026-12-26",
+      "close_date": "2026-12-29T12:00:00-06:00",
+      "source_url": "https://www.guatecompras.gt/concursos/consultaDetalleCon.aspx?nog=33139962&o=1&d=1"
     },
     {
       "ocid": "ocds-xqjsxa-32466250",
