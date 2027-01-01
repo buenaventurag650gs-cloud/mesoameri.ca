@@ -1,15 +1,6 @@
 {
-  "actualizado": "2026-12-31T19:30:07.545967+00:00",
+  "actualizado": "2027-01-01T19:26:31.737182+00:00",
   "licitaciones": [
-    {
-      "ocid": "ocds-xqjsxa-33173540",
-      "entity": "INSTITUTO GUATEMALTECO DE SEGURIDAD SOCIAL -IGSS-",
-      "title": "SERVICIO DE 02 AGENTES DE SEGURIDAD PARA  BODEGA DE RESGUARDO DE BIENES, DOCUMENTOS VARIOS Y ARCHIVO MUERTO PARA EL CONSULTORIO DE SAYAXCHÉ, PERIODO COMPRENDIDO DEL MES DE ENERO A ABRIL DEL 2027.",
-      "summary": "Compra Directa con Oferta Electrónica (Art. 43 LCE Inciso b) · services",
-      "publish_date": "2026-12-29",
-      "close_date": "2026-12-31T16:00:00-06:00",
-      "source_url": "https://www.guatecompras.gt/concursos/consultaDetalleCon.aspx?nog=33173540&o=1&d=1"
-    },
     {
       "ocid": "ocds-xqjsxa-33118957",
       "entity": "INSTITUTO GUATEMALTECO DE SEGURIDAD SOCIAL -IGSS-",
@@ -5636,15 +5627,6 @@
       "source_url": "https://www.guatecompras.gt/concursos/consultaDetalleCon.aspx?nog=33052565&o=1&d=1"
     },
     {
-      "ocid": "ocds-xqjsxa-33180105",
-      "entity": "TRIBUNAL SUPREMO ELECTORAL.",
-      "title": "SERVICIO PARA PUESTA EN MARCHA DE SISTEMAS INFORMÁTICOS PARA EL SISTEMA DE INFORMACIÓN PRELIMINAR SIP|245",
-      "summary": "Procedimientos Regulados por el artículo 44 LCE (Casos de Excepción) · services",
-      "publish_date": "2026-12-29",
-      "close_date": "2027-01-04T11:30:00-06:00",
-      "source_url": "https://www.guatecompras.gt/concursos/consultaDetalleCon.aspx?nog=33180105&o=1&d=1"
-    },
-    {
       "ocid": "ocds-xqjsxa-33177031",
       "entity": "INSTITUTO GUATEMALTECO DE SEGURIDAD SOCIAL -IGSS-",
       "title": "ADQUISICIÓN DE COMBUSTIBLE CLASE DIÉSEL PARA VEHÍCULOS DE LA DIRECCIÓN DEPARTAMENTAL DE HUEHUETENANGO Y OTROS QUE SOLICITEN POR COMISIONES A ESTA DEPENDENCIA PARA EL PRIMER CUATRIMESTRE DEL AÑO 2027.",
@@ -5652,6 +5634,15 @@
       "publish_date": "2026-12-29",
       "close_date": "2027-01-04T11:30:00-06:00",
       "source_url": "https://www.guatecompras.gt/concursos/consultaDetalleCon.aspx?nog=33177031&o=1&d=1"
+    },
+    {
+      "ocid": "ocds-xqjsxa-33180105",
+      "entity": "TRIBUNAL SUPREMO ELECTORAL.",
+      "title": "SERVICIO PARA PUESTA EN MARCHA DE SISTEMAS INFORMÁTICOS PARA EL SISTEMA DE INFORMACIÓN PRELIMINAR SIP|245",
+      "summary": "Procedimientos Regulados por el artículo 44 LCE (Casos de Excepción) · services",
+      "publish_date": "2026-12-29",
+      "close_date": "2027-01-04T11:30:00-06:00",
+      "source_url": "https://www.guatecompras.gt/concursos/consultaDetalleCon.aspx?nog=33180105&o=1&d=1"
     },
     {
       "ocid": "ocds-xqjsxa-31908705",
@@ -22448,24 +22439,6 @@
       "source_url": "https://www.guatecompras.gt/concursos/consultaDetalleCon.aspx?nog=32916361&o=1&d=1"
     },
     {
-      "ocid": "ocds-xqjsxa-30976642",
-      "entity": "MUNICIPALIDAD DE ZACAPA, ZACAPA",
-      "title": "MEJORAMIENTO CALLE 7MA BARRIO LA LADRILLERA QUE CONDUCE A SECTOR CINCO CALLE HACIA BARRIO EL TAMARINDAL, ZACAPA, ZACAPA",
-      "summary": "Licitación Pública (Art. 17 LCE) · works",
-      "publish_date": "2026-09-22",
-      "close_date": "2027-01-08T11:30:00-06:00",
-      "source_url": "https://www.guatecompras.gt/concursos/consultaDetalleCon.aspx?nog=30976642&o=1&d=1"
-    },
-    {
-      "ocid": "ocds-xqjsxa-30978971",
-      "entity": "MUNICIPALIDAD DE ZACAPA, ZACAPA",
-      "title": "MEJORAMIENTO CALLE SECTOR COYOTERA Y EL TABLON ALDEA LA TREMENTINA, ZACAPA, ZACAPA",
-      "summary": "Licitación Pública (Art. 17 LCE) · works",
-      "publish_date": "2026-09-22",
-      "close_date": "2027-01-08T14:30:00-06:00",
-      "source_url": "https://www.guatecompras.gt/concursos/consultaDetalleCon.aspx?nog=30978971&o=1&d=1"
-    },
-    {
       "ocid": "ocds-xqjsxa-32909551",
       "entity": "MUNICIPALIDAD DE SAN CARLOS ALZATATE, JALAPA",
       "title": "MEJORAMIENTO CALLE ALDEA EL TABACAL SECTOR TABACALITO, SAN CARLOS ALZATATE, JALAPA",
@@ -23843,24 +23816,6 @@
       "source_url": "https://www.guatecompras.gt/concursos/consultaDetalleCon.aspx?nog=32332548&o=1&d=1"
     },
     {
-      "ocid": "ocds-xqjsxa-30976146",
-      "entity": "MUNICIPALIDAD DE ZACAPA, ZACAPA",
-      "title": "MEJORAMIENTO CALLE SECTOR CEMENTERIO ALDEA SANTA LUCIA, ZACAPA, ZACAPA",
-      "summary": "Licitación Pública (Art. 17 LCE) · works",
-      "publish_date": "2026-09-22",
-      "close_date": "2027-01-11T10:30:00-06:00",
-      "source_url": "https://www.guatecompras.gt/concursos/consultaDetalleCon.aspx?nog=30976146&o=1&d=1"
-    },
-    {
-      "ocid": "ocds-xqjsxa-30978114",
-      "entity": "MUNICIPALIDAD DE ZACAPA, ZACAPA",
-      "title": "MEJORAMIENTO CALLE FRENTE A ESCUELA EOUN NO.1 PROFA. CARLOTA WONG DE RUIZ, BARRIO LA REFORMA, ZONA 2, ZACAPA, ZACAPA",
-      "summary": "Licitación Pública (Art. 17 LCE) · works",
-      "publish_date": "2026-09-09",
-      "close_date": "2027-01-11T10:30:00-06:00",
-      "source_url": "https://www.guatecompras.gt/concursos/consultaDetalleCon.aspx?nog=30978114&o=1&d=1"
-    },
-    {
       "ocid": "ocds-xqjsxa-32596227",
       "entity": "MUNICIPALIDAD DE GUAZACAPAN, SANTA ROSA",
       "title": "MEJORAMIENTO SISTEMA DE AGUA POTABLE CON PERFORACION DE POZO BARRIO SAN SEBASTIAN, GUAZACAPAN, SANTA ROSA",
@@ -23886,15 +23841,6 @@
       "publish_date": "2026-12-18",
       "close_date": "2027-01-11T11:00:00-06:00",
       "source_url": "https://www.guatecompras.gt/concursos/consultaDetalleCon.aspx?nog=32148070&o=1&d=1"
-    },
-    {
-      "ocid": "ocds-xqjsxa-31467989",
-      "entity": "SUPERINTENDENCIA DE ADMINISTRACION TRIBUTARIA -SAT-",
-      "title": "LICITACIÓN NÚMERO SAT-LI-38-2025 SERVICIO DE READECUACIÓN DE ÁREAS EXTERIORES Y COMPLEMENTARIAS EN ADUANA LA ERMITA",
-      "summary": "Licitación Pública (Art. 17 LCE) · services",
-      "publish_date": "2026-09-28",
-      "close_date": "2027-01-11T11:00:00-06:00",
-      "source_url": "https://www.guatecompras.gt/concursos/consultaDetalleCon.aspx?nog=31467989&o=1&d=1"
     },
     {
       "ocid": "ocds-xqjsxa-32885687",
@@ -24057,15 +24003,6 @@
       "publish_date": "2026-10-12",
       "close_date": "2027-01-11T14:30:00-06:00",
       "source_url": "https://www.guatecompras.gt/concursos/consultaDetalleCon.aspx?nog=29420164&o=1&d=1"
-    },
-    {
-      "ocid": "ocds-xqjsxa-30975565",
-      "entity": "MUNICIPALIDAD DE ZACAPA, ZACAPA",
-      "title": "MEJORAMIENTO CALLE BARRIO LA PARROQUIA DESDE 12,13 Y 14 AVENIDA HACIA SECTOR BADEN, ZACAPA, ZACAPA",
-      "summary": "Licitación Pública (Art. 17 LCE) · works",
-      "publish_date": "2026-09-09",
-      "close_date": "2027-01-11T14:30:00-06:00",
-      "source_url": "https://www.guatecompras.gt/concursos/consultaDetalleCon.aspx?nog=30975565&o=1&d=1"
     },
     {
       "ocid": "ocds-xqjsxa-33015228",
@@ -25562,6 +25499,15 @@
       "source_url": "https://www.guatecompras.gt/concursos/consultaDetalleCon.aspx?nog=32580843&o=1&d=1"
     },
     {
+      "ocid": "ocds-xqjsxa-32844735",
+      "entity": "MUNICIPALIDAD DE SAN MARTÍN ZAPOTITLÁN, RETALHULEU",
+      "title": "MEJORAMIENTO CAMINO RURAL SECTOR EL CAMPO DE FUTBOL, ALDEA ESQUIPULAS, SAN MARTIN ZAPOTITLAN, RETALHULEU",
+      "summary": "Cotización (Art. 38 LCE) · works",
+      "publish_date": "2026-12-31",
+      "close_date": "2027-01-14T09:30:00-06:00",
+      "source_url": "https://www.guatecompras.gt/concursos/consultaDetalleCon.aspx?nog=32844735&o=1&d=1"
+    },
+    {
       "ocid": "ocds-xqjsxa-32473370",
       "entity": "MINISTERIO DE SALUD PÚBLICA",
       "title": "MSPAS No. 2026-HMA-C032 ADQUISICION DE UNA AMBULANCIA, PARA EL HOSPITAL DE MAZATENANGO.",
@@ -25668,6 +25614,15 @@
       "publish_date": "2026-12-30",
       "close_date": "2027-01-14T10:30:00-06:00",
       "source_url": "https://www.guatecompras.gt/concursos/consultaDetalleCon.aspx?nog=33086702&o=1&d=1"
+    },
+    {
+      "ocid": "ocds-xqjsxa-33155216",
+      "entity": "MUNICIPALIDAD DE SAN SEBASTIAN COATAN, HUEHUETENANGO",
+      "title": "CONTRATACION DE SERVICIOS PARA LA ORGANIZACION, PRODUCCION Y DESARROLLO DE ACTIVIDADES ARTISTICAS, CULTURALES Y DEPORTIVAS EN EL MARCO DE LA FERIA TITULAR DE SAN SEBASTIAN MARTIR EN LAS FECHAS 17 AL 20 DE ENERO DE 2027, SAN SEBASTIAN COATAN, HUEHUETENANGO.",
+      "summary": "Cotización (Art. 38 LCE) · services",
+      "publish_date": "2026-12-31",
+      "close_date": "2027-01-14T10:30:00-06:00",
+      "source_url": "https://www.guatecompras.gt/concursos/consultaDetalleCon.aspx?nog=33155216&o=1&d=1"
     },
     {
       "ocid": "ocds-xqjsxa-31533450",
@@ -26066,15 +26021,6 @@
       "source_url": "https://www.guatecompras.gt/concursos/consultaDetalleCon.aspx?nog=31747744&o=1&d=1"
     },
     {
-      "ocid": "ocds-xqjsxa-31828175",
-      "entity": "MINISTERIO DE SALUD PÚBLICA",
-      "title": "ADQUISICIÓN DE NATALIZUMAB PARA EL HOSPITAL REGIONAL DE OCCIDENTE QUETZALTENANGO",
-      "summary": "Licitación Pública (Art. 17 LCE) · goods",
-      "publish_date": "2026-09-28",
-      "close_date": "2027-01-15T09:30:00-06:00",
-      "source_url": "https://www.guatecompras.gt/concursos/consultaDetalleCon.aspx?nog=31828175&o=1&d=1"
-    },
-    {
       "ocid": "ocds-xqjsxa-32892977",
       "entity": "MUNICIPALIDAD DE MORALES, IZABAL",
       "title": "Mejoramiento Calle Aldea Benque El Amatillo, Morales, Izabal",
@@ -26172,15 +26118,6 @@
       "publish_date": "2026-10-19",
       "close_date": "2027-01-15T10:30:00-06:00",
       "source_url": "https://www.guatecompras.gt/concursos/consultaDetalleCon.aspx?nog=31739008&o=1&d=1"
-    },
-    {
-      "ocid": "ocds-xqjsxa-31297854",
-      "entity": "MINISTERIO DE SALUD PÚBLICA",
-      "title": "ADQUISICIÓN DE VEHÍCULOS TIPO MICROBÚS PARA EL MSPAS",
-      "summary": "Licitación Pública (Art. 17 LCE) · goods",
-      "publish_date": "2026-09-30",
-      "close_date": "2027-01-15T10:30:00-06:00",
-      "source_url": "https://www.guatecompras.gt/concursos/consultaDetalleCon.aspx?nog=31297854&o=1&d=1"
     },
     {
       "ocid": "ocds-xqjsxa-32605013",
@@ -26696,15 +26633,6 @@
       "source_url": "https://www.guatecompras.gt/concursos/consultaDetalleCon.aspx?nog=31850936&o=1&d=1"
     },
     {
-      "ocid": "ocds-xqjsxa-31936261",
-      "entity": "MINISTERIO DE SALUD PÚBLICA",
-      "title": "REMOZAMIENTO DE HOSPITAL DE DIA DE GINECOLOGÍA Y OBSTETRICIA PARA QUIRÓFANOS DE ENFERMEDADES GINECO-ONCOLÓGICAS DEL HOSPITAL GENERAL SAN JUAN DE DIOS",
-      "summary": "Licitación Pública (Art. 17 LCE) · services",
-      "publish_date": "2026-09-30",
-      "close_date": "2027-01-18T11:30:00-06:00",
-      "source_url": "https://www.guatecompras.gt/concursos/consultaDetalleCon.aspx?nog=31936261&o=1&d=1"
-    },
-    {
       "ocid": "ocds-xqjsxa-32888414",
       "entity": "MUNICIPALIDAD DE JOYABAJ, QUICHÉ",
       "title": "APOYO SISTEMA DE AGUA POTABLE CASERIO SAN ANTONIO IXOC, JOYABAJ, QUICHE.",
@@ -26982,15 +26910,6 @@
       "publish_date": "2026-10-28",
       "close_date": "2027-01-19T10:30:00-06:00",
       "source_url": "https://www.guatecompras.gt/concursos/consultaDetalleCon.aspx?nog=31823564&o=1&d=1"
-    },
-    {
-      "ocid": "ocds-xqjsxa-31674143",
-      "entity": "MINISTERIO DE COMUNICACIONES, INFRAESTRUCTURA Y VIVIENDA",
-      "title": "REPARACIÓN DE LAS INSTALACIONES Y CIRCUITOS ELÉCTRICOS DE LAS OFICINAS DE LA UNIDAD DE CONSTRUCCIÓN DE EDIFICIOS DEL ESTADO -UCEE-.",
-      "summary": "Licitación Pública (Art. 17 LCE) · services",
-      "publish_date": "2026-09-30",
-      "close_date": "2027-01-19T10:30:00-06:00",
-      "source_url": "https://www.guatecompras.gt/concursos/consultaDetalleCon.aspx?nog=31674143&o=1&d=1"
     },
     {
       "ocid": "ocds-xqjsxa-32842767",
@@ -27549,15 +27468,6 @@
       "publish_date": "2026-11-13",
       "close_date": "2027-01-22T10:30:00-06:00",
       "source_url": "https://www.guatecompras.gt/concursos/consultaDetalleCon.aspx?nog=31504787&o=1&d=1"
-    },
-    {
-      "ocid": "ocds-xqjsxa-32075073",
-      "entity": "MINISTERIO DE COMUNICACIONES, INFRAESTRUCTURA Y VIVIENDA",
-      "title": "CONTRATACIÓN DE LOS SERVICIOS DE SUPERVISIÓN TÉCNICA, ADMINISTRATIVA Y AMBIENTAL DEL PROYECTO:\nMEJORAMIENTO CAMINO RURAL KM 345.000 BIF. RN-9N YULKOL - ACCESO A SANTA EULALIA - PARAJE TXAM QAJA - KM 350.400 BIF. RN-9N SANTA EULALIA, HUEHUETENANGO",
-      "summary": "Licitación Pública (Art. 17 LCE) · services",
-      "publish_date": "2026-09-30",
-      "close_date": "2027-01-22T10:30:00-06:00",
-      "source_url": "https://www.guatecompras.gt/concursos/consultaDetalleCon.aspx?nog=32075073&o=1&d=1"
     },
     {
       "ocid": "ocds-xqjsxa-32658486",
@@ -29684,15 +29594,6 @@
       "source_url": "https://www.guatecompras.gt/concursos/consultaDetalleCon.aspx?nog=33081220&o=1&d=1"
     },
     {
-      "ocid": "ocds-xqjsxa-30768497",
-      "entity": "MINISTERIO DE SALUD PÚBLICA",
-      "title": "CONTRATACIÓN DE SERVICIOS COMPLETOS DE RECOLECCIÓN, TRATAMIENTO Y DISPOSICIÓN FINAL DE DESECHOS BIOLÓGICOS HOSPITALARIOS PARA EL HOSPITAL REGIONAL DE OCCIDENTE QUETZALTENANGO",
-      "summary": "Licitación Pública (Art. 17 LCE) · services",
-      "publish_date": "2026-09-25",
-      "close_date": "2027-02-02T09:00:00-06:00",
-      "source_url": "https://www.guatecompras.gt/concursos/consultaDetalleCon.aspx?nog=30768497&o=1&d=1"
-    },
-    {
       "ocid": "ocds-xqjsxa-33043132",
       "entity": "MINISTERIO DE LA DEFENSA NACIONAL",
       "title": "ADQUISICIÓN DE CUPONES CANJEABLES PARA MANTENIMIENTO Y REPARACIÓN DE MEDIOS DE TRANSPORTE, MAQUINARIA Y EQUIPOS DE CONSTRUCCIÓN DEL CUERPO DE INGENIEROS DEL EJÉRCITO \"TCIFVA\"",
@@ -30629,6 +30530,15 @@
       "source_url": "https://www.guatecompras.gt/concursos/consultaDetalleCon.aspx?nog=32907796&o=1&d=1"
     },
     {
+      "ocid": "ocds-xqjsxa-32844891",
+      "entity": "MUNICIPALIDAD DE SAN MARTÍN ZAPOTITLÁN, RETALHULEU",
+      "title": "MEJORAMIENTO CALLE (S) RURALES ALDEA EL ZAPOTE, SAN MARTIN ZAPOTITLAN, RETALHULEU",
+      "summary": "Licitación Pública (Art. 17 LCE) · works",
+      "publish_date": "2026-12-31",
+      "close_date": "2027-02-10T09:30:00-06:00",
+      "source_url": "https://www.guatecompras.gt/concursos/consultaDetalleCon.aspx?nog=32844891&o=1&d=1"
+    },
+    {
       "ocid": "ocds-xqjsxa-31535984",
       "entity": "MINISTERIO DE SALUD PÚBLICA",
       "title": "ADQUISICIÓN DE PRUEBAS  DE ELECTROLITOS PARA EL SERVICIO DE LABORATORIO CLINICO Y BANCO  DE SANGRE DEL HOSPITAL DEPARTAMENTAL DE TOTONICAPÁN",
@@ -30672,6 +30582,15 @@
       "publish_date": "2026-12-30",
       "close_date": "2027-02-10T10:30:00-06:00",
       "source_url": "https://www.guatecompras.gt/concursos/consultaDetalleCon.aspx?nog=33134561&o=1&d=1"
+    },
+    {
+      "ocid": "ocds-xqjsxa-32889240",
+      "entity": "MUNICIPALIDAD DE SAN MARTÍN ZAPOTITLÁN, RETALHULEU",
+      "title": "MEJORAMIENTO CALLE (S) RURALES, CANTON MARICON, SAN MARTIN ZAPOTITLAN, RETALHULEU",
+      "summary": "Licitación Pública (Art. 17 LCE) · works",
+      "publish_date": "2026-12-31",
+      "close_date": "2027-02-10T10:30:00-06:00",
+      "source_url": "https://www.guatecompras.gt/concursos/consultaDetalleCon.aspx?nog=32889240&o=1&d=1"
     },
     {
       "ocid": "ocds-xqjsxa-31477976",
@@ -30762,6 +30681,15 @@
       "publish_date": "2026-12-30",
       "close_date": "2027-02-10T14:30:00-06:00",
       "source_url": "https://www.guatecompras.gt/concursos/consultaDetalleCon.aspx?nog=33152748&o=1&d=1"
+    },
+    {
+      "ocid": "ocds-xqjsxa-33073937",
+      "entity": "MINISTERIO DE COMUNICACIONES, INFRAESTRUCTURA Y VIVIENDA",
+      "title": "DISEÑO Y CONSTRUCCION CARRETERA DE BIF.RD-SRO-13 ALDEA PRIMERA SABANA SANTA ROSA DE LIMA A\nSECTOR CEMENTERIO ALDEA EL TEOCINTE SANTA CRUZ NARANJO, SANTA ROSA",
+      "summary": "Licitación Pública (Art. 17 LCE) · works",
+      "publish_date": "2026-12-31",
+      "close_date": "2027-02-10T14:30:00-06:00",
+      "source_url": "https://www.guatecompras.gt/concursos/consultaDetalleCon.aspx?nog=33073937&o=1&d=1"
     },
     {
       "ocid": "ocds-xqjsxa-32726198",
@@ -31187,15 +31115,6 @@
       "source_url": "https://www.guatecompras.gt/concursos/consultaDetalleCon.aspx?nog=32350023&o=1&d=1"
     },
     {
-      "ocid": "ocds-xqjsxa-31699901",
-      "entity": "MINISTERIO DE SALUD PÚBLICA",
-      "title": "MSPAS No. 2026-HMA-L004 ARRENDAMIENTO DE 15 VENTILADORES MECANICOS CON TRIPLE TARJETA NEONATAL, PEDATRICO Y ADULTO PARA EL HOSPITAL DE MAZATENANGO",
-      "summary": "Licitación Pública (Art. 17 LCE) · goods",
-      "publish_date": "2026-09-30",
-      "close_date": "2027-02-18T09:30:00-06:00",
-      "source_url": "https://www.guatecompras.gt/concursos/consultaDetalleCon.aspx?nog=31699901&o=1&d=1"
-    },
-    {
       "ocid": "ocds-xqjsxa-32429835",
       "entity": "SECRETARÍA DE BIENESTAR SOCIAL DE LA PRESIDENCIA DE LA REPÚBLICA",
       "title": "SUMINISTRO  DE  ALIMENTOS SERVIDOS PARA  PERSONAS,  QUE OCUPAN LAS RESIDENCIAS UBICADAS EN LOS DEPARTAMENTOS DE GUATEMALA Y SACATEPEQUEZ  A CARGO  DE LA SECRETARÍA DE BIENESTAR SOCIAL DE LA PRESIDENCIA DE LA REPÚBLICA.",
@@ -31358,6 +31277,15 @@
       "source_url": "https://www.guatecompras.gt/concursos/consultaDetalleCon.aspx?nog=31418120&o=1&d=1"
     },
     {
+      "ocid": "ocds-xqjsxa-33089434",
+      "entity": "MINISTERIO DE COMUNICACIONES, INFRAESTRUCTURA Y VIVIENDA",
+      "title": "CONTRATACIÓN DE LOS SERVICIOS DE SUPERVISIÓN TÉCNICA, ADMINISTRATIVA Y AMBIENTAL DEL PROYECTO:\nDISEÑO Y CONSTRUCCION CARRETERA DE BIF. RD-SRO-13 ALDEA PRIMERA SABANA SANTA ROSA DE LIMA A SECTOR CEMENTERIO ALDEA EL TEOCINTE SANTA CRUZ NARANJO, SANTA ROSA",
+      "summary": "Licitación Pública (Art. 17 LCE) · services",
+      "publish_date": "2026-12-31",
+      "close_date": "2027-02-24T14:30:00-06:00",
+      "source_url": "https://www.guatecompras.gt/concursos/consultaDetalleCon.aspx?nog=33089434&o=1&d=1"
+    },
+    {
       "ocid": "ocds-xqjsxa-32456115",
       "entity": "EMPRESA MUNICIPAL DE AGUA -EMPAGUA-",
       "title": "SERVICIOS DE EXTRACCIÓN, CONDUCCIÓN Y POTABILIZACIÓN PARA LOS SISTEMAS DE ABASTECIMIENTO DE LAS ZONAS 17 Y 18 DE LA CIUDAD DE GUATEMALA",
@@ -31502,6 +31430,15 @@
       "source_url": "https://www.guatecompras.gt/concursos/consultaDetalleCon.aspx?nog=32354487&o=1&d=1"
     },
     {
+      "ocid": "ocds-xqjsxa-32877676",
+      "entity": "MINISTERIO DE COMUNICACIONES, INFRAESTRUCTURA Y VIVIENDA",
+      "title": "MEJORAMIENTO CALLE 4TA Y 5TA CALLE DE LA 7MA AVENIDA HACIA PALACIO MAYA SAN PEDRO SACATEPÉQUEZ SAN MARCOS",
+      "summary": "Licitación Pública (Art. 17 LCE) · works",
+      "publish_date": "2026-12-31",
+      "close_date": "2027-02-26T14:30:00-06:00",
+      "source_url": "https://www.guatecompras.gt/concursos/consultaDetalleCon.aspx?nog=32877676&o=1&d=1"
+    },
+    {
       "ocid": "ocds-xqjsxa-32603576",
       "entity": "MUNICIPALIDAD DE SAN RAFAEL LA INDEPENDENCIA, HUEHUETENANGO",
       "title": "MEJORAMIENTO CAMINO RURAL, ALDEA CANTETAJ SECTOR PALSAS, SAN RAFAEL LA INDEPENDENCIA, HUEHUETENANGO",
@@ -31545,6 +31482,24 @@
       "publish_date": "2026-11-30",
       "close_date": "2027-03-02T09:30:00-06:00",
       "source_url": "https://www.guatecompras.gt/concursos/consultaDetalleCon.aspx?nog=32473907&o=1&d=1"
+    },
+    {
+      "ocid": "ocds-xqjsxa-33026637",
+      "entity": "MINISTERIO DE COMUNICACIONES, INFRAESTRUCTURA Y VIVIENDA",
+      "title": "MEJORAMIENTO CAMINO RURAL DE CASERIO CANOAS HACIA CASERIO SAN FRANCISCO LA PALMA,\nZAPOTITLAN, JUTIAPA",
+      "summary": "Licitación Pública (Art. 17 LCE) · works",
+      "publish_date": "2026-12-31",
+      "close_date": "2027-03-02T10:30:00-06:00",
+      "source_url": "https://www.guatecompras.gt/concursos/consultaDetalleCon.aspx?nog=33026637&o=1&d=1"
+    },
+    {
+      "ocid": "ocds-xqjsxa-33089728",
+      "entity": "MINISTERIO DE COMUNICACIONES, INFRAESTRUCTURA Y VIVIENDA",
+      "title": "MEJORAMIENTO CALLE 5TA CALLE Y 5TA AVENIDA CASCO URBANO, MASAGUA, ESCUINTLA",
+      "summary": "Licitación Pública (Art. 17 LCE) · works",
+      "publish_date": "2026-12-31",
+      "close_date": "2027-03-03T10:30:00-06:00",
+      "source_url": "https://www.guatecompras.gt/concursos/consultaDetalleCon.aspx?nog=33089728&o=1&d=1"
     },
     {
       "ocid": "ocds-xqjsxa-32945787",
@@ -31689,6 +31644,33 @@
       "publish_date": "2026-12-23",
       "close_date": "2027-03-12T11:30:00-06:00",
       "source_url": "https://www.guatecompras.gt/concursos/consultaDetalleCon.aspx?nog=32354770&o=1&d=1"
+    },
+    {
+      "ocid": "ocds-xqjsxa-33073104",
+      "entity": "MINISTERIO DE COMUNICACIONES, INFRAESTRUCTURA Y VIVIENDA",
+      "title": "CONTRATACIÓN DE LOS SERVICIOS DE SUPERVISIÓN TÉCNICA, ADMINISTRATIVA Y AMBIENTAL DEL PROYECTO:\nMEJORAMIENTO CAMINO RURAL DE CASERIO CANOAS HACIA CASERIO SAN FRANCISCO LA PALMA, ZAPOTITLAN, JUTIAPA",
+      "summary": "Licitación Pública (Art. 17 LCE) · services",
+      "publish_date": "2026-12-31",
+      "close_date": "2027-03-17T10:30:00-06:00",
+      "source_url": "https://www.guatecompras.gt/concursos/consultaDetalleCon.aspx?nog=33073104&o=1&d=1"
+    },
+    {
+      "ocid": "ocds-xqjsxa-33100411",
+      "entity": "MINISTERIO DE COMUNICACIONES, INFRAESTRUCTURA Y VIVIENDA",
+      "title": "CONTRATACIÓN DE LOS SERVICIOS DE SUPERVISIÓN TÉCNICA, ADMINISTRATIVA Y AMBIENTAL DEL PROYECTO:\nMEJORAMIENTO CALLE 5TA CALLE Y 5TA AVENIDA CASCO URBANO MASAGUA ESCUINTLA",
+      "summary": "Cotización (Art. 38 LCE) · services",
+      "publish_date": "2026-12-31",
+      "close_date": "2027-03-18T10:30:00-06:00",
+      "source_url": "https://www.guatecompras.gt/concursos/consultaDetalleCon.aspx?nog=33100411&o=1&d=1"
+    },
+    {
+      "ocid": "ocds-xqjsxa-32880537",
+      "entity": "MINISTERIO DE COMUNICACIONES, INFRAESTRUCTURA Y VIVIENDA",
+      "title": "CONTRATACIÓN DE LOS SERVICIOS DE SUPERVISIÓN TÉCNICA, ADMINISTRATIVA Y AMBIENTAL DEL PROYECTO:\nMEJORAMIENTO CALLE 4TA Y 5TA CALLE DE LA 7MA AVENIDA HACIA PALACIO MAYA, SAN PEDRO\nSACATEPEQUEZ, SAN MARCOS.",
+      "summary": "Licitación Pública (Art. 17 LCE) · services",
+      "publish_date": "2026-12-31",
+      "close_date": "2027-03-18T14:30:00-06:00",
+      "source_url": "https://www.guatecompras.gt/concursos/consultaDetalleCon.aspx?nog=32880537&o=1&d=1"
     },
     {
       "ocid": "ocds-xqjsxa-32264542",
